@@ -2,14 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/public/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>StateVault</title>
-    <style>
-      body{
-        font-family: 'Poppins', sans-serif;
-      }
-    </style>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var stored = localStorage.getItem("color-scheme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        var isValid = stored === "light" || stored === "dark";
+        if (meta) meta.content = isValid ? stored : "light dark";
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var isDark = stored === "dark" || (!isValid && prefersDark);
+        document.documentElement.classList.toggle("dark", isDark);
+      } catch (e) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>kalki-ui-store — React State Management</title>
   </head>
   <body>
     <div id="root"></div>
