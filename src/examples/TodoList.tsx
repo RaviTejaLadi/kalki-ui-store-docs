@@ -1,16 +1,16 @@
 import React, { useState } from "react";
 import { buildHub, draftKit } from "kalki-ui-store";
-import { CheckCircle2, Circle, Plus, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { CheckCircle2, Circle, ListTodo, Plus, Trash2 } from "lucide-react";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from "kalki-ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "kalki-ui/empty";
 
 interface TodoItem {
   id: number;
@@ -62,9 +62,9 @@ function TodoList() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Todo List</CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="help" pill size="sm" className="font-mono">
             draftKit()
           </Badge>
         </div>
@@ -75,46 +75,57 @@ function TodoList() {
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleSubmit} className="flex gap-2">
-          <Input
+          <input
             type="text"
+            className="k-input flex-1"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Add a task..."
             aria-label="New todo text"
           />
-          <Button type="submit" size="icon" aria-label="Add todo">
-            <Plus className="h-4 w-4" />
+          <Button type="submit" variant="primary" size="md" aria-label="Add todo">
+            <ButtonIcon>
+              <Plus className="h-4 w-4" />
+            </ButtonIcon>
           </Button>
         </form>
 
         {items.length === 0 ? (
-          <p className="text-center text-sm text-muted-foreground py-3">
-            No tasks yet — add one above.
-          </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <ListTodo className="h-6 w-6 text-violet-500" />
+              </EmptyMedia>
+              <EmptyTitle>No tasks yet</EmptyTitle>
+              <EmptyDescription>Add your first task above.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <ul className="space-y-2">
             {items.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-2 rounded-md border px-2 py-1.5"
+                className="flex items-center gap-2 rounded-lg border px-2 py-1.5"
               >
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 shrink-0"
+                  variant={item.done ? "success" : "ghost"}
+                  size="xs"
+                  rounded
                   onClick={() => toggle(item.id)}
                   aria-label={`Toggle ${item.text}`}
                 >
-                  {item.done ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : (
-                    <Circle className="h-4 w-4 text-muted-foreground" />
-                  )}
+                  <ButtonIcon>
+                    {item.done ? (
+                      <CheckCircle2 className="h-4 w-4" />
+                    ) : (
+                      <Circle className="h-4 w-4" />
+                    )}
+                  </ButtonIcon>
                 </Button>
                 <span
                   className={
                     item.done
-                      ? "flex-1 text-sm line-through text-muted-foreground"
+                      ? "flex-1 text-sm line-through opacity-50"
                       : "flex-1 text-sm"
                   }
                 >
@@ -122,12 +133,13 @@ function TodoList() {
                 </span>
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                  size="xs"
                   onClick={() => remove(item.id)}
                   aria-label={`Delete ${item.text}`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <ButtonIcon>
+                    <Trash2 className="h-4 w-4 text-rose-500" />
+                  </ButtonIcon>
                 </Button>
               </li>
             ))}

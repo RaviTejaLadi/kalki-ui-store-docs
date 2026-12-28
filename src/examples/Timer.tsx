@@ -1,15 +1,16 @@
 import { useEffect } from "react";
 import { buildHub } from "kalki-ui-store";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon, ButtonText } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
 
 interface TimerHub {
   seconds: number;
@@ -51,47 +52,37 @@ function Timer() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Timer</CardTitle>
-          <Badge variant="secondary" className="font-mono">
+          <Badge variant="primary" pill size="sm" className="font-mono">
             buildHub()
           </Badge>
         </div>
         <CardDescription>
-          Stable method references work cleanly inside{" "}
-          <code className="font-mono text-xs">useEffect</code> intervals with no
-          stale closures.
+          Stable method references keep <Code variant="info">useEffect</Code>{" "}
+          intervals clean with no stale closures.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4 pt-2">
-        <div className="font-mono text-5xl font-bold tabular-nums tracking-tight">
+        <div className="brand-gradient-text font-mono text-5xl font-extrabold tabular-nums tracking-tight">
           {formatTime(seconds)}
         </div>
         <div className="flex items-center gap-2">
           <Button
-            variant={running ? "destructive" : "default"}
+            variant={running ? "danger" : "success"}
+            size="md"
+            rounded
             onClick={toggle}
-            className="gap-2"
           >
-            {running ? (
-              <>
-                <Pause className="h-4 w-4" />
-                Pause
-              </>
-            ) : (
-              <>
-                <Play className="h-4 w-4" />
-                Start
-              </>
-            )}
+            <ButtonIcon>
+              {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            </ButtonIcon>
+            <ButtonText>{running ? "Pause" : "Start"}</ButtonText>
           </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={reset}
-            aria-label="Reset timer"
-          >
-            <RotateCcw className="h-4 w-4" />
+          <Button variant="outline" size="md" rounded onClick={reset} aria-label="Reset timer">
+            <ButtonIcon>
+              <RotateCcw className="h-4 w-4" />
+            </ButtonIcon>
           </Button>
         </div>
       </CardContent>

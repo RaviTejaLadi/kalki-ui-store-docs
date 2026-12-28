@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Code,
+  Code as CodeIcon,
   Github,
   Layers,
   Lock,
@@ -10,26 +10,33 @@ import {
   Zap,
 } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertBody, AlertHeader } from "kalki-ui/alert";
+import { Badge, BadgeIcon } from "kalki-ui/badge";
+import { buttonVariants } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Heading } from "kalki-ui/heading";
+import { LinkButton, LinkIcon, LinkText } from "kalki-ui/link-button";
+import { Paragraph } from "kalki-ui/paragraph";
+import {
+  SectionHeader,
+  SectionHeaderSubTitle,
+  SectionHeaderTitle,
+} from "kalki-ui/section-header";
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/table";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 const quickHubSnippet = `import { buildHub, usePick } from "kalki-ui-store";
 
@@ -40,7 +47,6 @@ interface CounterHub {
   reset: () => void;
 }
 
-// 1. Define a reactive hub (zero Provider needed!)
 const useCounterHub = buildHub<CounterHub>((patch, _read, hub) => ({
   count: 0,
   bump: () => patch((now) => ({ count: now.count + 1 })),
@@ -48,7 +54,6 @@ const useCounterHub = buildHub<CounterHub>((patch, _read, hub) => ({
   reset: () => patch(hub.baseline(), true),
 }));
 
-// 2. Pick only what the component renders
 export function Counter() {
   const { count, bump, drop, reset } = useCounterHub(
     usePick((s) => ({
@@ -84,7 +89,6 @@ interface SettingsHub {
   toggleSidebar: () => void;
 }
 
-// Compose plugin kits with full TypeScript inference
 export const useSettingsHub = buildHub<SettingsHub>()(
   inspectKit(
     saveKit(
@@ -113,11 +117,20 @@ export const useSettingsHub = buildHub<SettingsHub>()(
   )
 );`;
 
-const features = [
+const features: Array<{
+  icon: typeof Zap;
+  title: string;
+  badge: string;
+  variant: "primary" | "help" | "info" | "success";
+  accent: string;
+  description: string;
+}> = [
   {
     icon: Zap,
     title: "Zero-Boilerplate Hubs",
     badge: "No Provider",
+    variant: "primary",
+    accent: "accent-card-blue",
     description:
       "Call buildHub() and read state anywhere with lens functions. Powered by React useSyncExternalStore with a safe fallback for React 16.8–17.",
   },
@@ -125,6 +138,8 @@ const features = [
     icon: Lock,
     title: "Built-In Draft Engine",
     badge: "Zero deps",
+    variant: "help",
+    accent: "accent-card-violet",
     description:
       "Use rewrite() or draftKit() for direct mutable-style updates with automatic structural sharing — untouched branches keep identical references.",
   },
@@ -132,6 +147,8 @@ const features = [
     icon: Sparkles,
     title: "Composable Plugin Kits",
     badge: "Type-safe",
+    variant: "info",
+    accent: "accent-card-cyan",
     description:
       "Stack draftKit, saveKit, inspectKit, watchLensKit, and traceKit in any order while preserving full TypeScript inference.",
   },
@@ -139,6 +156,8 @@ const features = [
     icon: Layers,
     title: "SSR & Framework-Free",
     badge: "Modular",
+    variant: "success",
+    accent: "accent-card-emerald",
     description:
       "Share reactive cores outside React via kalki-ui-store/core or isolate per-subtree and SSR request state using buildScopedHub().",
   },
@@ -147,100 +166,119 @@ const features = [
 function Home() {
   return (
     <div className="max-w-4xl space-y-12">
-      <section className="space-y-6 pt-2">
+      <section className="hero-surface space-y-6 rounded-2xl p-6 sm:p-10">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1.5">
-            <Layers className="h-3.5 w-3.5" />
+          <Badge variant="primary" pill>
+            <BadgeIcon aria-hidden="true">
+              <Layers className="h-3.5 w-3.5" />
+            </BadgeIcon>
             Zero runtime dependencies
           </Badge>
-          <Badge variant="outline">React 16.8 – 19</Badge>
-          <Badge variant="outline">ESM + CJS + TypeScript</Badge>
+          <Badge variant="info" pill>
+            React 16.8 – 19
+          </Badge>
+          <Badge variant="help" pill>
+            ESM + CJS + TypeScript
+          </Badge>
+          <Badge variant="success" pill>
+            Built with kalki-ui
+          </Badge>
         </div>
 
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Reactive state hubs for React — fast, minimal, and distinctly yours.
-        </h1>
+        <Heading as="h1" className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Reactive state hubs for React —{" "}
+          <span className="brand-gradient-text">
+            fast, vibrant, and distinctly yours.
+          </span>
+        </Heading>
 
-        <p className="max-w-2xl text-lg text-muted-foreground leading-relaxed">
-          <code className="rounded bg-muted px-1.5 py-0.5 text-base font-medium text-foreground">
-            kalki-ui-store
-          </code>{" "}
-          introduces a clean, original vocabulary —{" "}
+        <Paragraph size="lg" className="max-w-2xl leading-relaxed opacity-85">
+          <Code variant="primary">kalki-ui-store</Code> introduces a clean,
+          original vocabulary —{" "}
           <strong>Hub, Core, Lens, Patch, Watch, Rewrite, and Plugin Kits</strong>{" "}
           — built around zero-boilerplate reactivity and predictable TypeScript
           ergonomics.
-        </p>
+        </Paragraph>
 
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" asChild className="gap-2">
-            <Link to="/getting-started">
-              <Code className="h-4 w-4" />
-              Read the Guide
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-          <Button size="lg" variant="secondary" asChild className="gap-2">
-            <Link to="/examples">
-              <Play className="h-4 w-4" />
-              Try Live Examples
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild className="gap-2">
-            <a
-              href="https://github.com/RaviTejaLadi/kalki-ui-store"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+        <div className="flex flex-wrap gap-3 pt-1">
+          <Link
+            to="/getting-started"
+            className={buttonVariants({ variant: "primary", size: "lg", rounded: true, raised: true })}
+          >
+            <CodeIcon className="h-4 w-4" />
+            <span>Read the Guide</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            to="/examples"
+            className={buttonVariants({ variant: "help", size: "lg", rounded: true })}
+          >
+            <Play className="h-4 w-4" />
+            <span>Try 16 Live Examples</span>
+          </Link>
+          <LinkButton
+            href="https://github.com/RaviTejaLadi/kalki-ui-store"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="outline"
+            size="lg"
+            rounded
+          >
+            <LinkIcon>
               <Github className="h-4 w-4" />
-              GitHub
-            </a>
-          </Button>
+            </LinkIcon>
+            <LinkText>GitHub</LinkText>
+          </LinkButton>
         </div>
       </section>
 
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
+        <SectionHeader variant="transparent" size="md">
+          <SectionHeaderTitle>
             Clean by default, extensible with Plugin Kits
-          </h2>
-          <p className="text-sm text-muted-foreground">
+          </SectionHeaderTitle>
+          <SectionHeaderSubTitle>
             Start with a single hub in ten lines, then snap on persistence,
             draft editing, DevTools inspection, and lens watchers only when you
             need them.
-          </p>
-        </div>
+          </SectionHeaderSubTitle>
+        </SectionHeader>
 
-        <Tabs defaultValue="hub">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="hub">Minimal Hub</TabsTrigger>
-            <TabsTrigger value="kits">With Plugin Kits</TabsTrigger>
-          </TabsList>
-          <TabsContent value="hub">
-            <CodeBlock
-              title="useCounterHub.tsx"
-              language="tsx"
-              code={quickHubSnippet}
-            />
-          </TabsContent>
-          <TabsContent value="kits">
-            <CodeBlock
-              title="useSettingsHub.ts"
-              language="ts"
-              code={pluginHubSnippet}
-            />
-          </TabsContent>
+        <Tabs size="md" aria-label="Code preview style">
+          <Tab label="Minimal Hub" value="hub" leftIcon={<Zap className="h-3.5 w-3.5" />}>
+            <div className="pt-2">
+              <CodeBlock
+                title="useCounterHub.tsx"
+                language="tsx"
+                code={quickHubSnippet}
+              />
+            </div>
+          </Tab>
+          <Tab label="With Plugin Kits" value="kits" leftIcon={<Sparkles className="h-3.5 w-3.5" />}>
+            <div className="pt-2">
+              <CodeBlock
+                title="useSettingsHub.ts"
+                language="ts"
+                code={pluginHubSnippet}
+              />
+            </div>
+          </Tab>
         </Tabs>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {features.map(({ icon: Icon, title, badge, description }) => (
-          <Card key={title}>
+        {features.map(({ icon: Icon, title, badge, variant, accent, description }) => (
+          <Card key={title} className={accent}>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <Icon className="h-5 w-5 text-foreground" />
-                <Badge variant="outline">{badge}</Badge>
+                <Badge variant={variant} size="md">
+                  <BadgeIcon aria-hidden="true">
+                    <Icon className="h-4 w-4" />
+                  </BadgeIcon>
+                  {badge}
+                </Badge>
               </div>
               <CardTitle className="pt-2 text-lg">{title}</CardTitle>
               <CardDescription>{description}</CardDescription>
@@ -250,72 +288,65 @@ function Home() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">
-          Mental Model at a Glance
-        </h2>
-        <Card>
+        <SectionHeader variant="transparent" size="md">
+          <SectionHeaderTitle>Mental Model at a Glance</SectionHeaderTitle>
+          <SectionHeaderSubTitle>
+            Five cohesive concepts power the entire library.
+          </SectionHeaderSubTitle>
+        </SectionHeader>
+        <Card className="overflow-hidden">
           <CardContent className="p-0">
             <Table>
-              <TableHeader>
+              <TableHead>
                 <TableRow>
-                  <TableHead>Term</TableHead>
-                  <TableHead>API</TableHead>
-                  <TableHead>What it does</TableHead>
+                  <TableCell isHeader>Term</TableCell>
+                  <TableCell isHeader>API</TableCell>
+                  <TableCell isHeader>What it does</TableCell>
                 </TableRow>
-              </TableHeader>
+              </TableHead>
               <TableBody>
                 <TableRow>
-                  <TableCell className="font-medium">Hub</TableCell>
+                  <TableCell className="font-semibold">Hub</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="font-mono">
-                      buildHub()
-                    </Badge>
+                    <Code variant="primary">buildHub()</Code>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell>
                     Hook-bound reactive container that works anywhere with no Provider.
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="font-medium">Core</TableCell>
+                  <TableCell className="font-semibold">Core</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="font-mono">
-                      buildCore() + useHub()
-                    </Badge>
+                    <Code variant="info">buildCore() + useHub()</Code>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell>
                     Framework-free reactive container usable inside services and React alike.
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="font-medium">Lens</TableCell>
+                  <TableCell className="font-semibold">Lens</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="font-mono">
-                      usePick() / memoLens()
-                    </Badge>
+                    <Code variant="success">usePick() / memoLens()</Code>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell>
                     Projects only the data a component needs and skips unchanged renders.
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="font-medium">Draft Rewrite</TableCell>
+                  <TableCell className="font-semibold">Draft Rewrite</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="font-mono">
-                      rewrite() / draftKit()
-                    </Badge>
+                    <Code variant="help">rewrite() / draftKit()</Code>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell>
                     Updates nested objects, arrays, Maps, and Sets safely via copy-on-write.
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="font-medium">Scoped Boundary</TableCell>
+                  <TableCell className="font-semibold">Scoped Boundary</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="font-mono">
-                      buildScopedHub()
-                    </Badge>
+                    <Code variant="warning">buildScopedHub()</Code>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell>
                     Spawns a fresh hub instance per React subtree or SSR request.
                   </TableCell>
                 </TableRow>
@@ -324,16 +355,17 @@ function Home() {
           </CardContent>
         </Card>
 
-        <Alert>
-          <Sparkles className="h-4 w-4" />
-          <AlertTitle>This docs site runs on kalki-ui-store</AlertTitle>
-          <AlertDescription>
-            The Light / Dark / System theme menu in the header is driven by{" "}
-            <code className="font-mono text-xs">buildHub()</code>, synced with{" "}
-            <code className="font-mono text-xs">color-scheme</code>,{" "}
-            <code className="font-mono text-xs">localStorage</code>, OS changes,
-            and cross-tab storage events.
-          </AlertDescription>
+        <Alert variant="info">
+          <AlertHeader className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4" />
+            <span>This docs site runs on kalki-ui + kalki-ui-store</span>
+          </AlertHeader>
+          <AlertBody>
+            The Light / Dark / Auto theme switcher in the header uses{" "}
+            <Code variant="primary">buildHub()</Code> together with kalki-ui&apos;s{" "}
+            <Code variant="info">Dropdown</Code>, synced with OS preference and
+            cross-tab storage events.
+          </AlertBody>
         </Alert>
       </section>
     </div>

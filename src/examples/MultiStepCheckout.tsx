@@ -1,8 +1,8 @@
 import { buildHub, draftKit, jsonAdapter, saveKit } from "kalki-ui-store";
 import { CheckCircle2 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertBody, AlertFooter, AlertHeader } from "kalki-ui/alert";
+import { Badge } from "kalki-ui/badge";
+import { Button } from "kalki-ui/button";
 import {
   Card,
   CardContent,
@@ -10,9 +10,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
 
 interface CheckoutHub {
   step: 1 | 2 | 3;
@@ -105,18 +104,22 @@ function MultiStepCheckout() {
         <CardHeader>
           <CardTitle>Checkout Wizard</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Alert>
-            <CheckCircle2 className="h-4 w-4" />
-            <AlertTitle>Order placed for {name}</AlertTitle>
-            <AlertDescription>
+        <CardContent>
+          <Alert variant="success">
+            <AlertHeader className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Order placed for {name}</span>
+            </AlertHeader>
+            <AlertBody>
               Confirmation sent to {email}. Saved draft was cleared via{" "}
-              <code className="font-mono text-xs">hub.storage.wipe()</code>.
-            </AlertDescription>
+              <Code variant="success">hub.storage.wipe()</Code>.
+            </AlertBody>
+            <AlertFooter>
+              <Button variant="primary" size="sm" rounded onClick={reset}>
+                Start New Order
+              </Button>
+            </AlertFooter>
           </Alert>
-          <Button variant="outline" onClick={reset} className="w-full">
-            Start New Order
-          </Button>
         </CardContent>
       </Card>
     );
@@ -125,15 +128,15 @@ function MultiStepCheckout() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Checkout Wizard</CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="warning" pill size="sm" className="font-mono">
             saveKit() + draftKit()
           </Badge>
         </div>
         <CardDescription>
-          Step {step} of 3 — draft fields persist across page refreshes and
-          cleared errors are deleted cleanly.
+          Step {step} of 3 — draft fields persist across refreshes and cleared
+          errors are deleted cleanly.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -141,8 +144,10 @@ function MultiStepCheckout() {
           {[1, 2, 3].map((n) => (
             <Badge
               key={n}
-              variant={step === n ? "default" : step > n ? "secondary" : "outline"}
-              className="flex-1 justify-center py-1"
+              variant={step === n ? "primary" : step > n ? "success" : "secondary"}
+              pill
+              size="sm"
+              className="flex-1 justify-center"
             >
               {n === 1 ? "1. Contact" : n === 2 ? "2. Shipping" : "3. Review"}
             </Badge>
@@ -151,71 +156,78 @@ function MultiStepCheckout() {
 
         {step === 1 && (
           <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="co-name">Full name</Label>
-              <Input
+            <div className="space-y-1">
+              <label htmlFor="co-name" className="text-xs font-medium opacity-80">
+                Full name
+              </label>
+              <input
                 id="co-name"
+                className="k-input"
                 value={name}
                 onChange={(e) => setField("name", e.target.value)}
                 placeholder="Ada Lovelace"
               />
               {errors.name && (
-                <p className="text-xs text-destructive">{errors.name}</p>
+                <p className="text-xs text-rose-500">{errors.name}</p>
               )}
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="co-email">Email</Label>
-              <Input
+            <div className="space-y-1">
+              <label htmlFor="co-email" className="text-xs font-medium opacity-80">
+                Email
+              </label>
+              <input
                 id="co-email"
                 type="email"
+                className="k-input"
                 value={email}
                 onChange={(e) => setField("email", e.target.value)}
                 placeholder="ada@example.com"
               />
               {errors.email && (
-                <p className="text-xs text-destructive">{errors.email}</p>
+                <p className="text-xs text-rose-500">{errors.email}</p>
               )}
             </div>
           </div>
         )}
 
         {step === 2 && (
-          <div className="space-y-1.5">
-            <Label htmlFor="co-address">Shipping address</Label>
-            <Input
+          <div className="space-y-1">
+            <label htmlFor="co-address" className="text-xs font-medium opacity-80">
+              Shipping address
+            </label>
+            <input
               id="co-address"
+              className="k-input"
               value={address}
               onChange={(e) => setField("address", e.target.value)}
               placeholder="123 Analytical Engine Way"
             />
             {errors.address && (
-              <p className="text-xs text-destructive">{errors.address}</p>
+              <p className="text-xs text-rose-500">{errors.address}</p>
             )}
           </div>
         )}
 
         {step === 3 && (
-          <div className="space-y-2 rounded-md border bg-muted/30 p-3 text-sm">
-            <p>
-              <span className="text-muted-foreground">Name:</span> {name}
-            </p>
-            <p>
-              <span className="text-muted-foreground">Email:</span> {email}
-            </p>
-            <p>
-              <span className="text-muted-foreground">Address:</span> {address}
-            </p>
+          <div className="space-y-2 rounded-lg border p-3 text-sm">
+            <p><span className="opacity-65">Name:</span> {name}</p>
+            <p><span className="opacity-65">Email:</span> {email}</p>
+            <p><span className="opacity-65">Address:</span> {address}</p>
           </div>
         )}
       </CardContent>
       <CardFooter className="flex justify-between gap-2 border-t pt-3">
-        <Button variant="outline" onClick={prevStep} disabled={step === 1}>
+        <Button variant="outline" size="sm" rounded onClick={prevStep} disabled={step === 1}>
           Back
         </Button>
         {step < 3 ? (
-          <Button onClick={nextStep}>Continue</Button>
+          <Button variant="primary" size="sm" rounded onClick={nextStep}>
+            Continue
+          </Button>
         ) : (
-          <Button onClick={submit}>Place Order</Button>
+          <Button variant="success" size="sm" rounded onClick={submit}>
+            Place Order
+          </Button>
         )}
       </CardFooter>
     </Card>

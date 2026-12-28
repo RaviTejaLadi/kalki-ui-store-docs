@@ -1,93 +1,112 @@
 import { BookOpen } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Badge, BadgeIcon } from "kalki-ui/badge";
+import { Card, CardContent } from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Heading } from "kalki-ui/heading";
+import { Paragraph } from "kalki-ui/paragraph";
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/table";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
-const apiRows = [
+const apiRows: Array<{
+  name: string;
+  entry: string;
+  variant: "primary" | "info" | "help";
+  description: string;
+}> = [
   {
     name: "buildHub(setup)",
     entry: "kalki-ui-store",
+    variant: "primary",
     description:
       "Creates a zero-Provider React hook hub with .read(), .baseline(), .patch(), .watch(), and .teardown(). Supports currying buildHub<T>()(...).",
   },
   {
     name: "useHub(core, lens?, compare?)",
     entry: "kalki-ui-store",
+    variant: "primary",
     description:
       "Subscribes a React component to any core created with buildCore() or buildHub().",
   },
   {
     name: "usePick(lens)",
     entry: "kalki-ui-store",
+    variant: "primary",
     description:
       "Memoizes multi-field object or array lenses using flat structural equality.",
   },
   {
     name: "buildScopedHub(setup)",
     entry: "kalki-ui-store",
+    variant: "primary",
     description:
       "Returns { Boundary, useHub, useCore } for SSR isolation and per-subtree hub instances.",
   },
   {
     name: "buildCore(setup)",
     entry: "/core",
+    variant: "info",
     description: "Framework-free reactive state core usable outside React.",
   },
   {
     name: "isFlatEqual(a, b)",
     entry: "/core",
+    variant: "info",
     description:
       "Flat structural comparator supporting plain objects, arrays, Maps, Sets, Dates, RegExps, and NaN.",
   },
   {
     name: "memoLens(inputs, compute, options?)",
     entry: "/core",
+    variant: "info",
     description:
       "Memoized derived computation with .runs(), .resetRuns(), .purge(), and .last().",
   },
   {
     name: "rewrite / isDrafted / unwrapDraft / rawValue / freezeOutput",
     entry: "/core",
+    variant: "info",
     description:
       "Zero-dependency copy-on-write Proxy draft engine supporting objects, arrays, Maps, Sets, and frozen values.",
   },
   {
     name: "draftKit(setup)",
     entry: "/plugins",
+    variant: "help",
     description:
       "Enables mutable-style updates inside patch((draft) => ...) while keeping snapshots immutable.",
   },
   {
     name: "saveKit(setup, options) + jsonAdapter()",
     entry: "/plugins",
+    variant: "help",
     description:
       "Sync/async persistence with pick, version, upgrade, blend, deferRestore, onRestore, and hub.storage.",
   },
   {
     name: "inspectKit(setup, options?)",
     entry: "/plugins",
+    variant: "help",
     description:
       "Browser DevTools inspection & time-travel bridge with tagged patches.",
   },
   {
     name: "watchLensKit(setup)",
     entry: "/plugins",
+    variant: "help",
     description:
       "Extends hub.watch() to accept (lens, listener, { compare, immediate }).",
   },
   {
     name: "traceKit(setup, options?)",
     entry: "/plugins",
+    variant: "help",
     description:
       "Grouped console trace logging showing before/after snapshots, tag, and timing.",
   },
@@ -100,11 +119,11 @@ const useEnhancedHub = buildHub<State>()(
 );
 
 // Core methods (outside React)
-hub.read();                                // Current snapshot
-hub.baseline();                            // Initial snapshot
+hub.read();
+hub.baseline();
 hub.patch(partialOrUpdater, replace?, tag?);
 const stop = hub.watch((next, prev) => {});
-hub.teardown();                            // Clear all watchers
+hub.teardown();
 
 // React hooks
 const value = useCounterHub((s) => s.value);
@@ -114,7 +133,7 @@ const fromCore = useHub(core, (s) => s.value, isFlatEqual);`;
 const pluginSignatures = `// saveKit options
 {
   key: "app-state",
-  driver: jsonAdapter(() => localStorage), // Optional custom async driver
+  driver: jsonAdapter(() => localStorage),
   pick: (state) => ({ theme: state.theme }),
   version: 1,
   upgrade: (savedData, fromVersion) => savedData,
@@ -161,47 +180,48 @@ function API() {
   return (
     <div className="max-w-4xl space-y-10">
       <div className="space-y-3">
-        <Badge variant="secondary" className="gap-1">
-          <BookOpen className="h-3.5 w-3.5" />
+        <Badge variant="primary" pill>
+          <BadgeIcon aria-hidden="true">
+            <BookOpen className="h-3.5 w-3.5" />
+          </BadgeIcon>
           Reference
         </Badge>
-        <h1 className="text-4xl font-bold tracking-tight">API Reference</h1>
-        <p className="text-lg text-muted-foreground">
-          Every export across{" "}
-          <code className="font-mono text-base text-foreground">
-            kalki-ui-store
-          </code>
-          ,{" "}
-          <code className="font-mono text-base text-foreground">/core</code>,
-          and{" "}
-          <code className="font-mono text-base text-foreground">/plugins</code>.
-        </p>
+        <Heading as="h1" className="text-4xl font-bold tracking-tight">
+          <span className="brand-gradient-text">API Reference</span>
+        </Heading>
+        <Paragraph size="lg" className="opacity-80">
+          Every export across <Code variant="primary">kalki-ui-store</Code>,{" "}
+          <Code variant="info">/core</Code>, and{" "}
+          <Code variant="help">/plugins</Code>.
+        </Paragraph>
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">All Exports</h2>
-        <Card>
+        <Heading as="h2" className="text-2xl font-semibold">
+          All Exports
+        </Heading>
+        <Card className="overflow-hidden accent-card-blue">
           <CardContent className="p-0">
             <Table>
-              <TableHeader>
+              <TableHead>
                 <TableRow>
-                  <TableHead className="w-[38%]">Export</TableHead>
-                  <TableHead className="w-[18%]">Entrypoint</TableHead>
-                  <TableHead>Purpose</TableHead>
+                  <TableCell isHeader>Export</TableCell>
+                  <TableCell isHeader>Entrypoint</TableCell>
+                  <TableCell isHeader>Purpose</TableCell>
                 </TableRow>
-              </TableHeader>
+              </TableHead>
               <TableBody>
                 {apiRows.map((row) => (
                   <TableRow key={row.name}>
-                    <TableCell className="font-mono text-xs font-medium break-words">
+                    <TableCell className="font-mono text-xs font-medium">
                       {row.name}
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="font-mono text-[11px]">
+                      <Badge variant={row.variant} pill size="sm" className="font-mono">
                         {row.entry}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm opacity-85">
                       {row.description}
                     </TableCell>
                   </TableRow>
@@ -212,27 +232,28 @@ function API() {
         </Card>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <Heading as="h2" className="text-2xl font-semibold">
           Signature Cheat Sheet
-        </h2>
-        <Tabs defaultValue="hubs">
-          <TabsList>
-            <TabsTrigger value="hubs">Hubs &amp; Hooks</TabsTrigger>
-            <TabsTrigger value="plugins">Plugin Kits</TabsTrigger>
-            <TabsTrigger value="core">Drafts &amp; memoLens</TabsTrigger>
-          </TabsList>
-          <TabsContent value="hubs">
-            <CodeBlock title="hubs.ts" language="ts" code={hubSignatures} />
-          </TabsContent>
-          <TabsContent value="plugins">
-            <CodeBlock title="plugins.ts" language="ts" code={pluginSignatures} />
-          </TabsContent>
-          <TabsContent value="core">
-            <CodeBlock title="core.ts" language="ts" code={coreSignatures} />
-          </TabsContent>
+        </Heading>
+        <Tabs size="sm" aria-label="API signatures">
+          <Tab label="Hubs & Hooks" value="hubs">
+            <div className="pt-2">
+              <CodeBlock title="hubs.ts" language="ts" code={hubSignatures} />
+            </div>
+          </Tab>
+          <Tab label="Plugin Kits" value="plugins">
+            <div className="pt-2">
+              <CodeBlock title="plugins.ts" language="ts" code={pluginSignatures} />
+            </div>
+          </Tab>
+          <Tab label="Drafts & memoLens" value="core">
+            <div className="pt-2">
+              <CodeBlock title="core.ts" language="ts" code={coreSignatures} />
+            </div>
+          </Tab>
         </Tabs>
       </section>
     </div>

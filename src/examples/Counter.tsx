@@ -1,14 +1,15 @@
 import { buildHub, usePick } from "kalki-ui-store";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
 
 interface CounterHub {
   count: number;
@@ -37,29 +38,35 @@ function Counter() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Counter</CardTitle>
-          <Badge variant="secondary" className="font-mono">
+          <Badge variant="primary" pill size="sm" className="font-mono">
             buildHub() + usePick()
           </Badge>
         </div>
         <CardDescription>
           Zero-Boundary reactive hub with flat-equal picked actions and reset via{" "}
-          <code className="font-mono text-xs">hub.baseline()</code>.
+          <Code variant="info">hub.baseline()</Code>.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-center gap-3 pt-2">
-        <Button variant="outline" size="icon" onClick={drop} aria-label="Decrease">
-          <Minus className="h-4 w-4" />
+        <Button variant="danger" size="md" rounded onClick={drop} aria-label="Decrease">
+          <ButtonIcon>
+            <Minus className="h-4 w-4" />
+          </ButtonIcon>
         </Button>
-        <span className="w-16 text-center font-mono text-3xl font-bold tabular-nums">
+        <span className="brand-gradient-text w-16 text-center font-mono text-4xl font-extrabold tabular-nums">
           {count}
         </span>
-        <Button variant="default" size="icon" onClick={bump} aria-label="Increase">
-          <Plus className="h-4 w-4" />
+        <Button variant="success" size="md" rounded onClick={bump} aria-label="Increase">
+          <ButtonIcon>
+            <Plus className="h-4 w-4" />
+          </ButtonIcon>
         </Button>
-        <Button variant="ghost" size="icon" onClick={reset} aria-label="Reset counter">
-          <RotateCcw className="h-4 w-4" />
+        <Button variant="outline" size="md" rounded onClick={reset} aria-label="Reset counter">
+          <ButtonIcon>
+            <RotateCcw className="h-4 w-4" />
+          </ButtonIcon>
         </Button>
       </CardContent>
     </Card>

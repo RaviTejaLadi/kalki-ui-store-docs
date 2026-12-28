@@ -1,17 +1,15 @@
 import React, { useState } from "react";
 import { buildHub, draftKit } from "kalki-ui-store";
 import { PenSquare, Save, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon, ButtonText } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+} from "kalki-ui/card";
 
 interface NoteItem {
   id: number;
@@ -97,9 +95,9 @@ function Notes() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Notes</CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="help" pill size="sm" className="font-mono">
             draftKit()
           </Badge>
         </div>
@@ -109,55 +107,66 @@ function Notes() {
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-2">
-          <Input
+          <input
             type="text"
+            className="k-input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Note title..."
             aria-label="Note title"
           />
-          <Textarea
+          <textarea
+            className="k-textarea"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Note content..."
             aria-label="Note content"
-            className="min-h-[84px]"
           />
-          <Button type="submit" className="w-full gap-2">
-            <Save className="h-4 w-4" />
-            {editingId ? "Update Note" : "Add Note"}
+          <Button
+            type="submit"
+            variant={editingId ? "success" : "help"}
+            size="md"
+            block
+            rounded
+          >
+            <ButtonIcon>
+              <Save className="h-4 w-4" />
+            </ButtonIcon>
+            <ButtonText>{editingId ? "Update Note" : "Add Note"}</ButtonText>
           </Button>
         </form>
 
         {notes.length > 0 && (
           <div className="space-y-2">
             {notes.map((note) => (
-              <div key={note.id} className="rounded-md border p-3 space-y-1">
+              <div key={note.id} className="space-y-1 rounded-lg border p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-medium text-sm truncate">{note.title}</h4>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <h4 className="truncate text-sm font-semibold">{note.title}</h4>
+                  <div className="flex shrink-0 items-center gap-1">
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
+                      size="xs"
                       onClick={() => handleEdit(note)}
                       aria-label={`Edit ${note.title}`}
                     >
-                      <PenSquare className="h-3.5 w-3.5" />
+                      <ButtonIcon>
+                        <PenSquare className="h-3.5 w-3.5 text-blue-500" />
+                      </ButtonIcon>
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                      size="xs"
                       onClick={() => deleteNote(note.id)}
                       aria-label={`Delete ${note.title}`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <ButtonIcon>
+                        <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                      </ButtonIcon>
                     </Button>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">{note.content}</p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-sm opacity-80">{note.content}</p>
+                <p className="text-[11px] opacity-55">
                   {new Date(note.createdAt).toLocaleDateString()}
                 </p>
               </div>

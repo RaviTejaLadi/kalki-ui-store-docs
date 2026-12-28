@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   Layers,
@@ -9,54 +10,60 @@ import {
   ShieldCheck,
   Sparkles,
   Zap,
-  AlertCircle,
 } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertBody, AlertFooter, AlertHeader } from "kalki-ui/alert";
+import { Badge, BadgeIcon } from "kalki-ui/badge";
+import { buttonVariants } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Heading } from "kalki-ui/heading";
+import { Paragraph } from "kalki-ui/paragraph";
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/table";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 type CellStatus = "yes" | "partial" | "no";
 
-function StatusBadge({ status, label }: { status: CellStatus; label: string }) {
+function StatusPill({ status, label }: { status: CellStatus; label: string }) {
   if (status === "yes") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-        <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
-      </span>
+      <Badge variant="success" pill size="sm">
+        <BadgeIcon aria-hidden="true">
+          <Check className="h-3 w-3" />
+        </BadgeIcon>
+        {label}
+      </Badge>
     );
   }
   if (status === "partial") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
-      </span>
+      <Badge variant="warning" pill size="sm">
+        <BadgeIcon aria-hidden="true">
+          <AlertCircle className="h-3 w-3" />
+        </BadgeIcon>
+        {label}
+      </Badge>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-      <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
-    </span>
+    <Badge variant="secondary" pill size="sm">
+      <BadgeIcon aria-hidden="true">
+        <Minus className="h-3 w-3" />
+      </BadgeIcon>
+      {label}
+    </Badge>
   );
 }
 
@@ -71,103 +78,102 @@ const matrixRows: Array<{
   {
     feature: "Runtime dependencies",
     kalki: { status: "yes", label: "0" },
-    zustand: { status: "partial", label: "Minimal (1 shim pkg on <18)" },
-    rtk: { status: "no", label: "Several (immer, redux, reselect, thunk)" },
+    zustand: { status: "partial", label: "1 shim (<18)" },
+    rtk: { status: "no", label: "Multiple" },
     jotai: { status: "yes", label: "0" },
     context: { status: "yes", label: "0 (built-in)" },
   },
   {
     feature: "Provider required?",
-    kalki: { status: "yes", label: "No (optional Boundary)" },
+    kalki: { status: "yes", label: "No" },
     zustand: { status: "yes", label: "No" },
-    rtk: { status: "no", label: "Yes (<Provider>)" },
-    jotai: { status: "yes", label: "No (optional Provider)" },
-    context: { status: "no", label: "Yes (<Context.Provider>)" },
+    rtk: { status: "no", label: "Yes" },
+    jotai: { status: "yes", label: "Optional" },
+    context: { status: "no", label: "Yes" },
   },
   {
     feature: "Built-in draft mutations",
-    kalki: { status: "yes", label: "Built-in (rewrite / draftKit)" },
-    zustand: { status: "partial", label: "Requires immer pkg" },
-    rtk: { status: "yes", label: "Bundled (immer pkg)" },
-    jotai: { status: "partial", label: "Requires jotai-immer" },
-    context: { status: "no", label: "Manual spreading" },
+    kalki: { status: "yes", label: "Built-in" },
+    zustand: { status: "partial", label: "Add immer" },
+    rtk: { status: "yes", label: "Bundled" },
+    jotai: { status: "partial", label: "Add plugin" },
+    context: { status: "no", label: "Manual" },
   },
   {
-    feature: "Built-in memoized derived lens",
-    kalki: { status: "yes", label: "Built-in (memoLens)" },
-    zustand: { status: "no", label: "Manual / external" },
-    rtk: { status: "yes", label: "Bundled (reselect)" },
-    jotai: { status: "yes", label: "Derived atoms" },
-    context: { status: "partial", label: "Manual useMemo" },
+    feature: "Built-in memoized lens",
+    kalki: { status: "yes", label: "memoLens()" },
+    zustand: { status: "no", label: "External" },
+    rtk: { status: "yes", label: "reselect" },
+    jotai: { status: "yes", label: "Atoms" },
+    context: { status: "partial", label: "useMemo" },
   },
   {
     feature: "Flat multi-field pick hook",
-    kalki: { status: "yes", label: "Built-in (usePick)" },
+    kalki: { status: "yes", label: "usePick()" },
     zustand: { status: "yes", label: "Built-in" },
-    rtk: { status: "partial", label: "Custom equalityFn" },
-    jotai: { status: "no", label: "Split into atoms" },
-    context: { status: "no", label: "Whole context re-renders" },
+    rtk: { status: "partial", label: "Custom eq" },
+    jotai: { status: "no", label: "Split atoms" },
+    context: { status: "no", label: "No" },
   },
   {
-    feature: "Sync & async persistence + migrations",
-    kalki: { status: "yes", label: "Built-in (saveKit)" },
-    zustand: { status: "yes", label: "Built-in middleware" },
-    rtk: { status: "partial", label: "External (redux-persist)" },
-    jotai: { status: "partial", label: "atomWithStorage" },
-    context: { status: "no", label: "DIY useEffect" },
+    feature: "Sync & async persistence + upgrades",
+    kalki: { status: "yes", label: "saveKit()" },
+    zustand: { status: "yes", label: "Built-in" },
+    rtk: { status: "partial", label: "External" },
+    jotai: { status: "partial", label: "Storage atom" },
+    context: { status: "no", label: "DIY" },
   },
   {
     feature: "DevTools time-travel",
-    kalki: { status: "yes", label: "Built-in (inspectKit)" },
-    zustand: { status: "yes", label: "Built-in middleware" },
+    kalki: { status: "yes", label: "inspectKit()" },
+    zustand: { status: "yes", label: "Built-in" },
     rtk: { status: "yes", label: "Built-in" },
-    jotai: { status: "partial", label: "Requires jotai-devtools" },
-    context: { status: "no", label: "Not available" },
+    jotai: { status: "partial", label: "External" },
+    context: { status: "no", label: "No" },
   },
   {
     feature: "Targeted outside-React watcher",
-    kalki: { status: "yes", label: "Built-in (watchLensKit)" },
-    zustand: { status: "yes", label: "Built-in middleware" },
-    rtk: { status: "partial", label: "Listener middleware / DIY" },
-    jotai: { status: "partial", label: "store.sub (per atom)" },
-    context: { status: "no", label: "React tree only" },
+    kalki: { status: "yes", label: "watchLensKit()" },
+    zustand: { status: "yes", label: "Built-in" },
+    rtk: { status: "partial", label: "Listener" },
+    jotai: { status: "partial", label: "Per atom" },
+    context: { status: "no", label: "No" },
   },
   {
     feature: "Console diff & timing trace",
-    kalki: { status: "yes", label: "Built-in (traceKit)" },
-    zustand: { status: "no", label: "DIY middleware" },
-    rtk: { status: "no", label: "External (redux-logger)" },
-    jotai: { status: "no", label: "External devtools" },
-    context: { status: "no", label: "DIY console.log" },
+    kalki: { status: "yes", label: "traceKit()" },
+    zustand: { status: "no", label: "DIY" },
+    rtk: { status: "no", label: "External" },
+    jotai: { status: "no", label: "External" },
+    context: { status: "no", label: "DIY" },
   },
   {
     feature: "SSR / per-subtree isolation",
-    kalki: { status: "yes", label: "Built-in (buildScopedHub)" },
-    zustand: { status: "partial", label: "Manual React Context wrapper" },
-    rtk: { status: "yes", label: "Per-request <Provider>" },
-    jotai: { status: "yes", label: "Per-subtree <Provider>" },
+    kalki: { status: "yes", label: "buildScopedHub()" },
+    zustand: { status: "partial", label: "Manual Ctx" },
+    rtk: { status: "yes", label: "Per-req" },
+    jotai: { status: "yes", label: "Provider" },
     context: { status: "yes", label: "Built-in" },
   },
   {
     feature: "React 16.8 – 19 tearing-safe sync",
-    kalki: { status: "yes", label: "Auto native + fallback" },
-    zustand: { status: "yes", label: "Native (v5: React 18+)" },
-    rtk: { status: "yes", label: "Via react-redux" },
-    jotai: { status: "yes", label: "Native React 18+" },
-    context: { status: "partial", label: "Coarse updates" },
+    kalki: { status: "yes", label: "Auto + fallback" },
+    zustand: { status: "yes", label: "18+ (v5)" },
+    rtk: { status: "yes", label: "react-redux" },
+    jotai: { status: "yes", label: "18+" },
+    context: { status: "partial", label: "Coarse" },
   },
   {
     feature: "Usable outside React",
-    kalki: { status: "yes", label: "buildCore() (/core)" },
-    zustand: { status: "yes", label: "Vanilla subpath" },
-    rtk: { status: "yes", label: "Store object" },
-    jotai: { status: "yes", label: "Vanilla store" },
+    kalki: { status: "yes", label: "buildCore()" },
+    zustand: { status: "yes", label: "Vanilla" },
+    rtk: { status: "yes", label: "Store" },
+    jotai: { status: "yes", label: "Vanilla" },
     context: { status: "no", label: "No" },
   },
 ];
 
-const kalkiCompareCode = `// kalki-ui-store — 0 extra packages needed!
-import {
+const kalkiCompareCode = `import {
   buildHub,
   draftKit,
   saveKit,
@@ -215,69 +221,68 @@ export const useInboxHub = buildHub<InboxHub>()(
   )
 );
 
-// Built-in memoized derived value — no extra library
 export const unreadCountLens = memoLens(
   (s: InboxHub) => s.messages,
   (messages) => messages.filter((m) => !m.read).length
 );`;
 
-const zustandCompareCode = `// Other minimal hook stores — requires installing \`immer\` separately
+const zustandCompareCode = `// Minimal hook stores typically require installing \`immer\` separately
 // and writing manual/external memoization for derived values.
-// (Conceptual comparison only — not part of kalki-ui-store)
-//
-// Packages needed:
-//   npm install <hook-store> immer
-//
-// - Draft updates require installing an external \`immer\` dependency.
-// - Scoped SSR isolation requires writing your own React Context + ref boilerplate.
-// - Derived memoization (like unreadCount) has no built-in helper.
-// - Console diff & timing trace plugin has to be hand-written.`;
+// - Extra dependency for draft mutations
+// - Hand-rolled React Context + ref wrapper for SSR isolation
+// - No built-in memoized lens helper or console diff/timing tracer`;
 
-const rtkCompareCode = `// Heavy action/reducer frameworks — powerful, but more boilerplate
-// and multiple bundled runtime dependencies.
-// (Conceptual comparison only — not part of kalki-ui-store)
-//
-// Typical setup requires:
-//   1. Separate slice definitions with named action objects
-//   2. Central store configuration + root Provider wrapper
-//   3. Separate typed hook files
-//   4. External persistence package + manual storage adapter config
-//   5. External logger package for console action traces
-//
-// Great for massive teams already invested in that ecosystem,
-// overkill when you just want fast, typed, self-contained state.`;
+const rtkCompareCode = `// Heavy action/reducer suites are powerful for large teams,
+// but require more files, ceremony, and bundled dependencies:
+// 1. Slice definitions with named action objects
+// 2. Store setup + root Provider wrapper
+// 3. Separate typed hook exports
+// 4. External persistence & logger packages`;
 
-const contextCompareCode = `// Built-in React Context + useReducer
-// - Requires wrapping trees in <Provider> for every shared domain.
-// - Any single field change re-renders EVERY consumer of that context.
-// - No built-in persistence, migrations, drafts, or DevTools time-travel.
-// - Cannot be read or updated cleanly outside React components (e.g. WebSockets).
-// - Good for rarely changing globals (locale, router), poor for frequent state updates.`;
+const contextCompareCode = `// React Context + useReducer
+// - Requires a <Provider> wrapper per domain
+// - Re-renders every consumer when any field updates
+// - No built-in persistence, migrations, drafts, or DevTools
+// - Not usable outside React components`;
 
-const advantages = [
+const advantages: Array<{
+  icon: typeof Package;
+  title: string;
+  accent: string;
+  variant: "primary" | "help" | "info" | "success";
+  description: string;
+}> = [
   {
     icon: Package,
     title: "Truly Zero Runtime Dependencies",
+    accent: "accent-card-blue",
+    variant: "primary",
     description:
-      "Ships its own copy-on-write draft engine (rewrite / draftKit), memoized lens cache (memoLens), flat equality check (isFlatEqual), and React 16.8–19 sync layer — no immer, no reselect, no shims to track or audit.",
+      "Ships its own copy-on-write draft engine (rewrite / draftKit), memoized lens cache (memoLens), flat equality check (isFlatEqual), and React 16.8–19 sync layer — no immer, no reselect, no shims to audit.",
   },
   {
     icon: Layers,
     title: "One Cohesive, Original Vocabulary",
+    accent: "accent-card-violet",
+    variant: "help",
     description:
-      "Every hub and core shares five crystal-clear verbs: read(), baseline(), patch(), watch(), and teardown(). No switching mental models between action objects, reducers, slices, and thunks.",
+      "Every hub and core shares five crystal-clear verbs: read(), baseline(), patch(), watch(), and teardown(). No juggling action objects, reducers, slices, and thunks.",
   },
   {
     icon: Sparkles,
     title: "Batteries Included via Tree-Shakable Kits",
+    accent: "accent-card-cyan",
+    variant: "info",
     description:
-      "draftKit, saveKit (sync/async + schema version upgrades), inspectKit (DevTools time-travel), watchLensKit, and traceKit all ship in kalki-ui-store/plugins and tree-shake away when unused.",
+      "draftKit, saveKit (sync/async + schema version upgrades), inspectKit (DevTools time-travel), watchLensKit, and traceKit ship under kalki-ui-store/plugins and tree-shake cleanly.",
   },
   {
     icon: Zap,
     title: "Built-in SSR Boundary & React 16.8–19 Support",
+    accent: "accent-card-emerald",
+    variant: "success",
     description:
-      "buildScopedHub() eliminates hand-rolled Context + useRef boilerplate for Next.js / SSR and reusable widgets. And native useSyncExternalStore falls back automatically on React 16.8 and 17.",
+      "buildScopedHub() eliminates hand-rolled Context + useRef boilerplate for Next.js / SSR and reusable widgets, while native useSyncExternalStore falls back cleanly on React 16.8 and 17.",
   },
 ];
 
@@ -285,34 +290,37 @@ function Comparison() {
   return (
     <div className="max-w-5xl space-y-12">
       <div className="space-y-3">
-        <Badge variant="secondary" className="gap-1">
-          <Scale className="h-3.5 w-3.5" />
+        <Badge variant="help" pill>
+          <BadgeIcon aria-hidden="true">
+            <Scale className="h-3.5 w-3.5" />
+          </BadgeIcon>
           Honest Comparison
         </Badge>
-        <h1 className="text-4xl font-bold tracking-tight">
-          Why kalki-ui-store?
-        </h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
-          An honest side-by-side breakdown comparing{" "}
-          <code className="font-mono text-base text-foreground">
-            kalki-ui-store
-          </code>{" "}
+        <Heading as="h1" className="text-4xl font-bold tracking-tight">
+          <span className="brand-gradient-text">Why kalki-ui-store?</span>
+        </Heading>
+        <Paragraph size="lg" className="max-w-3xl opacity-80">
+          An honest breakdown comparing <Code variant="primary">kalki-ui-store</Code>{" "}
           against Zustand, Redux Toolkit, Jotai, and React Context — including
-          what extra value this package adds and when another tool is a better
-          fit.
-        </p>
+          what extra value this package adds and when another tool fits better.
+        </Paragraph>
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <Heading as="h2" className="text-2xl font-semibold">
           Key Advantages of kalki-ui-store
-        </h2>
+        </Heading>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {advantages.map(({ icon: Icon, title, description }) => (
-            <Card key={title}>
+          {advantages.map(({ icon: Icon, title, accent, variant, description }) => (
+            <Card key={title} className={accent}>
               <CardHeader>
-                <Icon className="h-5 w-5 text-foreground mb-1" />
-                <CardTitle className="text-lg">{title}</CardTitle>
+                <Badge variant={variant} size="md" className="w-fit">
+                  <BadgeIcon aria-hidden="true">
+                    <Icon className="h-4 w-4" />
+                  </BadgeIcon>
+                  Advantage
+                </Badge>
+                <CardTitle className="pt-2 text-lg">{title}</CardTitle>
                 <CardDescription className="leading-relaxed">
                   {description}
                 </CardDescription>
@@ -322,53 +330,49 @@ function Comparison() {
         </div>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Feature Matrix
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Built-in capabilities out of the box without installing extra helper
-            packages.
-          </p>
-        </div>
-        <Card>
-          <CardContent className="p-0">
+        <Heading as="h2" className="text-2xl font-semibold">
+          Feature Matrix
+        </Heading>
+        <Paragraph className="opacity-75">
+          Built-in capabilities out of the box without installing extra helper
+          packages.
+        </Paragraph>
+        <Card className="overflow-hidden accent-card-blue">
+          <CardContent className="p-0 overflow-x-auto">
             <Table>
-              <TableHeader>
+              <TableHead>
                 <TableRow>
-                  <TableHead className="min-w-[200px]">Capability</TableHead>
-                  <TableHead className="bg-muted/50 font-semibold text-foreground min-w-[175px]">
-                    kalki-ui-store
-                  </TableHead>
-                  <TableHead className="min-w-[155px]">Zustand</TableHead>
-                  <TableHead className="min-w-[165px]">Redux Toolkit</TableHead>
-                  <TableHead className="min-w-[145px]">Jotai</TableHead>
-                  <TableHead className="min-w-[145px]">React Context</TableHead>
+                  <TableCell isHeader>Capability</TableCell>
+                  <TableCell isHeader>kalki-ui-store</TableCell>
+                  <TableCell isHeader>Zustand</TableCell>
+                  <TableCell isHeader>Redux Toolkit</TableCell>
+                  <TableCell isHeader>Jotai</TableCell>
+                  <TableCell isHeader>React Context</TableCell>
                 </TableRow>
-              </TableHeader>
+              </TableHead>
               <TableBody>
                 {matrixRows.map((row) => (
                   <TableRow key={row.feature}>
                     <TableCell className="font-medium text-sm">
                       {row.feature}
                     </TableCell>
-                    <TableCell className="bg-muted/30">
-                      <StatusBadge {...row.kalki} />
+                    <TableCell>
+                      <StatusPill {...row.kalki} />
                     </TableCell>
                     <TableCell>
-                      <StatusBadge {...row.zustand} />
+                      <StatusPill {...row.zustand} />
                     </TableCell>
                     <TableCell>
-                      <StatusBadge {...row.rtk} />
+                      <StatusPill {...row.rtk} />
                     </TableCell>
                     <TableCell>
-                      <StatusBadge {...row.jotai} />
+                      <StatusPill {...row.jotai} />
                     </TableCell>
                     <TableCell>
-                      <StatusBadge {...row.context} />
+                      <StatusPill {...row.context} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -378,201 +382,91 @@ function Comparison() {
         </Card>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Same Real Feature, Different Effort
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Scenario: an inbox domain with draft mutations, localStorage
-            persistence, DevTools inspection, and a memoized unread count.
-          </p>
-        </div>
-
-        <Tabs defaultValue="kalki">
-          <TabsList className="flex-wrap h-auto">
-            <TabsTrigger value="kalki">kalki-ui-store</TabsTrigger>
-            <TabsTrigger value="zustand">Minimal Hook Stores</TabsTrigger>
-            <TabsTrigger value="rtk">Action/Reducer Suites</TabsTrigger>
-            <TabsTrigger value="context">React Context</TabsTrigger>
-          </TabsList>
-          <TabsContent value="kalki">
-            <CodeBlock
-              title="useInboxHub.ts"
-              language="ts"
-              code={kalkiCompareCode}
-            />
-          </TabsContent>
-          <TabsContent value="zustand">
-            <CodeBlock
-              title="comparison-notes.ts"
-              language="ts"
-              code={zustandCompareCode}
-            />
-          </TabsContent>
-          <TabsContent value="rtk">
-            <CodeBlock
-              title="comparison-notes.ts"
-              language="ts"
-              code={rtkCompareCode}
-            />
-          </TabsContent>
-          <TabsContent value="context">
-            <CodeBlock
-              title="comparison-notes.ts"
-              language="ts"
-              code={contextCompareCode}
-            />
-          </TabsContent>
+        <Heading as="h2" className="text-2xl font-semibold">
+          Same Real Feature, Different Effort
+        </Heading>
+        <Tabs size="sm" aria-label="Library comparison">
+          <Tab label="kalki-ui-store" value="kalki">
+            <div className="pt-2">
+              <CodeBlock title="useInboxHub.ts" language="ts" code={kalkiCompareCode} />
+            </div>
+          </Tab>
+          <Tab label="Minimal Hook Stores" value="zustand">
+            <div className="pt-2">
+              <CodeBlock title="notes.ts" language="ts" code={zustandCompareCode} />
+            </div>
+          </Tab>
+          <Tab label="Action/Reducer Suites" value="rtk">
+            <div className="pt-2">
+              <CodeBlock title="notes.ts" language="ts" code={rtkCompareCode} />
+            </div>
+          </Tab>
+          <Tab label="React Context" value="context">
+            <div className="pt-2">
+              <CodeBlock title="notes.ts" language="ts" code={contextCompareCode} />
+            </div>
+          </Tab>
         </Tabs>
       </section>
 
-      <Separator />
-
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">
-          Quick Concept Mapping
-        </h2>
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Concept</TableHead>
-                  <TableHead>kalki-ui-store</TableHead>
-                  <TableHead>Common Alternative Term</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell className="font-medium">Hook-bound container</TableCell>
-                  <TableCell className="font-mono text-xs">buildHub()</TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Store hook factory / Context provider
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Framework-free container</TableCell>
-                  <TableCell className="font-mono text-xs">buildCore()</TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Vanilla store / standalone container
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Update / Reset / Read</TableCell>
-                  <TableCell className="font-mono text-xs">
-                    patch() / baseline() / read()
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Update / initial snapshot / read current
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Multi-field equality pick</TableCell>
-                  <TableCell className="font-mono text-xs">
-                    usePick() + isFlatEqual()
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Shallow selector helper
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Derived cache</TableCell>
-                  <TableCell className="font-mono text-xs">memoLens()</TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Memoized selector library
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Draft immutability</TableCell>
-                  <TableCell className="font-mono text-xs">
-                    rewrite() / draftKit()
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    External Immer producer
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Persistence + migration</TableCell>
-                  <TableCell className="font-mono text-xs">
-                    saveKit() + jsonAdapter()
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Persist plugin / external storage lib
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">SSR / subtree instance</TableCell>
-                  <TableCell className="font-mono text-xs">
-                    buildScopedHub() → Boundary
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">
-                    Hand-rolled Context + useRef wrapper
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
+        <Heading as="h2" className="flex items-center gap-2 text-2xl font-semibold">
           <ShieldCheck className="h-5 w-5" />
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Honest Trade-Offs: When to Pick Something Else
-          </h2>
-        </div>
+          Honest Trade-Offs: When to Pick Something Else
+        </Heading>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="p-4">
+          <Card className="accent-card-amber">
+            <CardHeader>
               <CardTitle className="text-base">Choose Redux Toolkit if...</CardTitle>
               <CardDescription>
-                Your team already relies on a large Redux ecosystem, strict
-                event-sourcing action logs, or RTK Query for normalized REST
-                caching.
+                Your team already relies on a large Redux ecosystem or RTK Query
+                for normalized REST caching.
               </CardDescription>
             </CardHeader>
           </Card>
-          <Card>
-            <CardHeader className="p-4">
+          <Card className="accent-card-cyan">
+            <CardHeader>
               <CardTitle className="text-base">Choose Jotai if...</CardTitle>
               <CardDescription>
-                Your app behaves like a spreadsheet, canvas, or node graph with
-                thousands of fine-grained bottom-up interdependent atoms.
+                Your app behaves like a spreadsheet, canvas, or graph with
+                thousands of bottom-up interdependent atoms.
               </CardDescription>
             </CardHeader>
           </Card>
-          <Card>
-            <CardHeader className="p-4">
+          <Card className="accent-card-emerald">
+            <CardHeader>
               <CardTitle className="text-base">Pair with TanStack Query if...</CardTitle>
               <CardDescription>
-                You need heavy server-state orchestration (retries, infinite
-                scroll, background refetching, cache invalidation). Keep client
-                UI state in <code className="font-mono text-xs">kalki-ui-store</code>.
+                You need heavy server-cache orchestration (polling, infinite
+                scroll, invalidation). Keep client UI state in{" "}
+                <Code variant="primary">kalki-ui-store</Code>.
               </CardDescription>
             </CardHeader>
           </Card>
         </div>
 
-        <Alert>
-          <Sparkles className="h-4 w-4" />
-          <AlertTitle>Bottom line</AlertTitle>
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-            <span>
-              Want zero dependencies, clean original terminology, built-in
-              drafts, memoized lenses, persistence, DevTools, tracing, and SSR
-              boundaries in one package? You&apos;re in the right place.
-            </span>
-            <Button asChild size="sm" className="gap-1.5">
-              <Link to="/examples">
-                Explore 16 Live Examples
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </AlertDescription>
+        <Alert variant="success">
+          <AlertHeader className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4" />
+            <span>Bottom line</span>
+          </AlertHeader>
+          <AlertBody>
+            Want zero dependencies, clean original terminology, built-in drafts,
+            memoized lenses, persistence, DevTools, tracing, and SSR boundaries
+            in one package? You&apos;re in the right place.
+          </AlertBody>
+          <AlertFooter>
+            <Link
+              to="/examples"
+              className={buttonVariants({ variant: "primary", size: "sm", rounded: true })}
+            >
+              <span>Explore 16 Live Examples</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </AlertFooter>
         </Alert>
       </section>
     </div>

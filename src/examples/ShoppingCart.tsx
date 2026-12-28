@@ -1,7 +1,7 @@
 import { buildHub, draftKit, memoLens } from "kalki-ui-store";
 import { Minus, Plus, ShoppingCart as CartIcon, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon } from "kalki-ui/button";
 import {
   Card,
   CardContent,
@@ -9,8 +9,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "kalki-ui/empty";
 
 interface CartItem {
   id: number;
@@ -64,69 +65,77 @@ function ShoppingCart() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
-            <CartIcon className="h-4 w-4" />
+            <CartIcon className="h-4 w-4 text-sky-500" />
             Shopping Cart
           </CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="info" pill size="sm" className="font-mono">
             memoLens()
           </Badge>
         </div>
         <CardDescription>
-          Derived total is cached with{" "}
-          <code className="font-mono text-xs">memoLens()</code> and only
-          recomputes when <code className="font-mono text-xs">items</code> changes.
+          Derived total is cached with <Code variant="info">memoLens()</Code> and
+          recomputes only when <Code variant="secondary">items</Code> changes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {items.length === 0 ? (
-          <p className="text-center text-sm text-muted-foreground py-3">
-            Your cart is empty.
-          </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia>
+                <CartIcon className="h-6 w-6 text-sky-500" />
+              </EmptyMedia>
+              <EmptyTitle>Your cart is empty</EmptyTitle>
+              <EmptyDescription>Reload to restore sample items.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2.5">
             {items.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center justify-between gap-2 rounded-md border p-3"
+                className="flex items-center justify-between gap-2 rounded-lg border p-3"
               >
                 <div className="min-w-0">
-                  <p className="font-medium text-sm truncate">{item.name}</p>
-                  <p className="text-xs text-muted-foreground font-mono">
+                  <p className="truncate text-sm font-medium">{item.name}</p>
+                  <p className="font-mono text-xs opacity-65">
                     ${item.price.toFixed(2)}
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     variant="outline"
-                    size="icon"
-                    className="h-7 w-7"
+                    size="xs"
                     onClick={() => dropQty(item.id)}
                     aria-label={`Decrease ${item.name}`}
                   >
-                    <Minus className="h-3.5 w-3.5" />
+                    <ButtonIcon>
+                      <Minus className="h-3.5 w-3.5" />
+                    </ButtonIcon>
                   </Button>
-                  <span className="w-7 text-center font-mono text-sm tabular-nums">
+                  <span className="w-6 text-center font-mono text-sm tabular-nums">
                     {item.quantity}
                   </span>
                   <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7"
+                    variant="primary"
+                    size="xs"
                     onClick={() => bumpQty(item.id)}
                     aria-label={`Increase ${item.name}`}
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <ButtonIcon>
+                      <Plus className="h-3.5 w-3.5" />
+                    </ButtonIcon>
                   </Button>
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    size="xs"
                     onClick={() => remove(item.id)}
                     aria-label={`Remove ${item.name}`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <ButtonIcon>
+                      <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                    </ButtonIcon>
                   </Button>
                 </div>
               </li>
@@ -134,12 +143,11 @@ function ShoppingCart() {
           </ul>
         )}
       </CardContent>
-      <Separator />
-      <CardFooter className="flex items-center justify-between pt-4">
-        <span className="text-sm text-muted-foreground">Derived Total</span>
-        <span className="font-mono text-lg font-semibold tabular-nums">
+      <CardFooter className="flex items-center justify-between border-t pt-4">
+        <span className="text-sm opacity-75">Derived Total</span>
+        <Badge variant="success" size="lg" pill className="font-mono tabular-nums">
           ${total.toFixed(2)}
-        </span>
+        </Badge>
       </CardFooter>
     </Card>
   );

@@ -8,8 +8,9 @@ import {
   Rocket,
   Scale,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Badge } from "kalki-ui/badge";
+import { buttonVariants } from "kalki-ui/button";
+import { Text } from "kalki-ui/text";
 
 const navGroups = [
   {
@@ -26,7 +27,7 @@ const navGroups = [
       { name: "Real-World Use Cases", href: "/use-cases", icon: FileCode },
       { name: "Comparison", href: "/comparison", icon: Scale },
       { name: "API Reference", href: "/api", icon: BookOpen },
-      { name: "Live Examples", href: "/examples", icon: Play },
+      { name: "Live Examples", href: "/examples", icon: Play, badge: "16" },
     ],
   },
 ];
@@ -38,27 +39,43 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Documentation sidebar" className="space-y-6">
       {navGroups.map((group, idx) => (
         <div key={group.title} className="space-y-2">
-          {idx > 0 && <Separator className="mb-4" />}
-          <h4 className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {idx > 0 && <hr className="k-divider my-4" />}
+          <Text
+            size="xs"
+            variant="secondary"
+            className="px-2.5 font-semibold uppercase tracking-wider"
+          >
             {group.title}
-          </h4>
+          </Text>
           <div className="flex flex-col gap-1">
             {group.items.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.href;
               return (
-                <Button
+                <Link
                   key={item.href}
-                  variant={isActive ? "secondary" : "ghost"}
-                  size="sm"
-                  asChild
-                  className="w-full justify-start gap-2"
+                  to={item.href}
+                  onClick={onNavigate}
+                  className={`${buttonVariants({
+                    variant: isActive ? "primary" : "ghost",
+                    size: "sm",
+                    block: true,
+                  })} justify-between`}
                 >
-                  <Link to={item.href} onClick={onNavigate}>
+                  <span className="flex items-center gap-2">
                     <Icon className="h-4 w-4 shrink-0" />
-                    {item.name}
-                  </Link>
-                </Button>
+                    <span>{item.name}</span>
+                  </span>
+                  {item.badge && (
+                    <Badge
+                      variant={isActive ? "light" : "info"}
+                      size="sm"
+                      pill
+                    >
+                      {item.badge}
+                    </Badge>
+                  )}
+                </Link>
               );
             })}
           </div>
@@ -70,7 +87,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 function Sidebar() {
   return (
-    <aside className="hidden md:block shrink-0 w-60">
+    <aside className="hidden w-64 shrink-0 md:block">
       <div className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto border-r py-6 pr-4">
         <SidebarNav />
       </div>

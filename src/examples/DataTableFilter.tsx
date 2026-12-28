@@ -1,7 +1,7 @@
 import { buildHub, memoLens } from "kalki-ui-store";
 import { ArrowUpDown, MousePointerClick } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon, ButtonText } from "kalki-ui/button";
 import {
   Card,
   CardContent,
@@ -9,17 +9,16 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/table";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 interface Product {
   id: number;
@@ -86,93 +85,97 @@ function DataTableFilter() {
   const toggleSort = useInventoryHub((s) => s.toggleSort);
   const bumpUnrelated = useInventoryHub((s) => s.bumpUnrelated);
 
+  const tableContent = (
+    <div className="overflow-hidden rounded-lg border">
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell isHeader>Product</TableCell>
+            <TableCell isHeader>Category</TableCell>
+            <TableCell isHeader className="text-right">Price</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center opacity-60">
+                No matching products
+              </TableCell>
+            </TableRow>
+          ) : (
+            rows.map((p) => (
+              <TableRow key={p.id}>
+                <TableCell className="font-medium">{p.name}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={p.category === "Hardware" ? "info" : "help"}
+                    pill
+                    size="sm"
+                  >
+                    {p.category}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right font-mono">${p.price}</TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Filtered Data Table</CardTitle>
-          <Badge variant="secondary" className="font-mono">
+          <Badge variant="info" pill size="sm" className="font-mono">
             memoLens() × 4 inputs
           </Badge>
         </div>
         <CardDescription>
-          Click the unrelated counter below — watch{" "}
-          <code className="font-mono text-xs">memoLens.runs()</code> stay frozen
-          because filter/sort inputs did not change.
+          Click the unrelated counter — watch{" "}
+          <Code variant="info">memoLens.runs()</Code> stay frozen.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Input
+          <input
+            className="k-input min-w-[140px] flex-1"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter products..."
-            className="flex-1 min-w-[140px]"
             aria-label="Filter products"
           />
-          <Button variant="outline" size="sm" onClick={toggleSort} className="gap-1.5">
-            <ArrowUpDown className="h-3.5 w-3.5" />
-            {sortAsc ? "Low → High" : "High → Low"}
+          <Button variant="info" size="sm" rounded onClick={toggleSort}>
+            <ButtonIcon>
+              <ArrowUpDown className="h-3.5 w-3.5" />
+            </ButtonIcon>
+            <ButtonText>{sortAsc ? "Low → High" : "High → Low"}</ButtonText>
           </Button>
         </div>
 
         <Tabs
-          value={category}
-          onValueChange={(v) =>
+          active={category}
+          onTabChange={(v) =>
             setCategory(v as "All" | "Hardware" | "Software")
           }
+          size="sm"
+          aria-label="Product category"
         >
-          <TabsList className="h-8">
-            <TabsTrigger value="All" className="text-xs px-2.5">All</TabsTrigger>
-            <TabsTrigger value="Hardware" className="text-xs px-2.5">Hardware</TabsTrigger>
-            <TabsTrigger value="Software" className="text-xs px-2.5">Software</TabsTrigger>
-          </TabsList>
+          <Tab label="All" value="All">{tableContent}</Tab>
+          <Tab label="Hardware" value="Hardware">{tableContent}</Tab>
+          <Tab label="Software" value="Software">{tableContent}</Tab>
         </Tabs>
-
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead className="text-right">Price</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={3} className="text-center text-muted-foreground">
-                    No matching products
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-[11px]">
-                        {p.category}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-mono">${p.price}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
       </CardContent>
       <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={bumpUnrelated}
-          className="h-8 gap-1.5 text-xs"
-        >
-          <MousePointerClick className="h-3.5 w-3.5" />
-          Unrelated click ({unrelatedClicks})
+        <Button variant="outline" size="xs" rounded onClick={bumpUnrelated}>
+          <ButtonIcon>
+            <MousePointerClick className="h-3.5 w-3.5" />
+          </ButtonIcon>
+          <ButtonText>Unrelated click ({unrelatedClicks})</ButtonText>
         </Button>
-        <Badge variant="secondary" className="font-mono text-xs">
+        <Badge variant="success" pill size="sm" className="font-mono">
           memoLens.runs(): {filteredProductsLens.runs()}
         </Badge>
       </CardFooter>

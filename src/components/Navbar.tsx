@@ -1,15 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { Github, Layers, Menu } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon, buttonVariants } from "kalki-ui/button";
+import { Drawer, DrawerBody, DrawerHeader, DrawerTitle } from "kalki-ui/drawer";
+import { LinkButton, LinkIcon, LinkText } from "kalki-ui/link-button";
 import { SidebarNav } from "./Sidebar";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -30,55 +24,52 @@ function Navbar({ mobileNavOpen, setMobileNavOpen }: NavbarProps) {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <header className="glass-bar sticky top-0 z-40 w-full border-b">
       <div className="container flex h-14 max-w-screen-2xl items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="md:hidden"
-                aria-label="Open navigation menu"
-              >
-                <Menu className="h-4 w-4" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetTitle className="flex items-center gap-2">
-                <Layers className="h-5 w-5" />
-                kalki-ui-store
-              </SheetTitle>
-              <SheetDescription className="mt-1">
-                React state management documentation
-              </SheetDescription>
-              <Separator className="my-4" />
-              <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
-            </SheetContent>
-          </Sheet>
+          <Button
+            variant="outline"
+            size="sm"
+            className="md:hidden"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open navigation menu"
+          >
+            <ButtonIcon>
+              <Menu className="h-4 w-4" />
+            </ButtonIcon>
+          </Button>
 
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <Layers className="h-5 w-5" />
-            <span className="tracking-tight">kalki-ui-store</span>
+          <Link to="/" className="flex items-center gap-2.5 font-semibold">
+            <span className="brand-icon-tile flex h-8 w-8 items-center justify-center rounded-lg">
+              <Layers className="h-4 w-4" />
+            </span>
+            <span className="brand-gradient-text text-base font-bold tracking-tight">
+              kalki-ui-store
+            </span>
           </Link>
-          <Badge variant="secondary" className="hidden sm:inline-flex font-mono text-[11px]">
+
+          <Badge variant="help" pill size="sm" className="hidden sm:inline-flex font-mono">
             v1.0.0
           </Badge>
 
-          <Separator orientation="vertical" className="mx-1 hidden h-5 md:block" />
-
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Primary navigation"
+            className="ml-2 hidden items-center gap-1 md:flex"
+          >
             {topLinks.map((item) => {
               const isActive = location.pathname === item.href;
               return (
-                <Button
+                <Link
                   key={item.href}
-                  variant={isActive ? "secondary" : "ghost"}
-                  size="sm"
-                  asChild
+                  to={item.href}
+                  className={buttonVariants({
+                    variant: isActive ? "primary" : "ghost",
+                    size: "sm",
+                    rounded: isActive,
+                  })}
                 >
-                  <Link to={item.href}>{item.label}</Link>
-                </Button>
+                  {item.label}
+                </Link>
               );
             })}
           </nav>
@@ -86,18 +77,41 @@ function Navbar({ mobileNavOpen, setMobileNavOpen }: NavbarProps) {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="outline" size="sm" asChild className="gap-2">
-            <a
-              href="https://github.com/RaviTejaLadi/kalki-ui-store"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+          <LinkButton
+            href="https://github.com/RaviTejaLadi/kalki-ui-store"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="outline"
+            size="sm"
+            rounded
+          >
+            <LinkIcon>
               <Github className="h-4 w-4" />
-              <span className="hidden sm:inline">GitHub</span>
-            </a>
-          </Button>
+            </LinkIcon>
+            <LinkText className="hidden sm:inline">GitHub</LinkText>
+          </LinkButton>
         </div>
       </div>
+
+      <Drawer
+        isOpen={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        position="left"
+        width="290px"
+        aria-label="Documentation navigation"
+      >
+        <DrawerHeader closeButton onClose={() => setMobileNavOpen(false)}>
+          <DrawerTitle className="flex items-center gap-2">
+            <span className="brand-icon-tile flex h-7 w-7 items-center justify-center rounded-md">
+              <Layers className="h-3.5 w-3.5" />
+            </span>
+            <span className="brand-gradient-text font-bold">kalki-ui-store</span>
+          </DrawerTitle>
+        </DrawerHeader>
+        <DrawerBody>
+          <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
+        </DrawerBody>
+      </Drawer>
     </header>
   );
 }

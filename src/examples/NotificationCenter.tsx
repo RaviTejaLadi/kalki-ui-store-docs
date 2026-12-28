@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { buildHub, draftKit, memoLens, watchLensKit } from "kalki-ui-store";
 import { Bell, CheckCheck, Plus, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon, ButtonText } from "kalki-ui/button";
 import {
   Card,
   CardContent,
@@ -10,8 +10,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "kalki-ui/empty";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 interface Notice {
   id: number;
@@ -87,14 +89,10 @@ function NotificationCenter() {
   const setFilter = useInboxHub((s) => s.setFilter);
   const [lastEvent, setLastEvent] = useState("Watcher ready");
 
-  // Subscribe strictly to unread count transitions outside render cycles
   useEffect(() => {
-    return useInboxHub.watch(
-      unreadLens,
-      (next, prev) => {
-        setLastEvent(`Unread changed: ${prev} -> ${next}`);
-      }
-    );
+    return useInboxHub.watch(unreadLens, (next, prev) => {
+      setLastEvent(`Unread changed: ${prev} -> ${next}`);
+    });
   }, []);
 
   const visible = filter === "unread" ? items.filter((n) => !n.read) : items;
@@ -102,106 +100,155 @@ function NotificationCenter() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
-            <Bell className="h-4 w-4" />
+            <Bell className="h-4 w-4 text-violet-500" />
             Notification Inbox
             {unread > 0 && (
-              <Badge variant="default" className="font-mono text-xs">
+              <Badge variant="danger" pill size="sm" className="font-mono">
                 {unread}
               </Badge>
             )}
           </CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="success" pill size="sm" className="font-mono">
             watchLensKit()
           </Badge>
         </div>
         <CardDescription>
-          Live <code className="font-mono text-xs">hub.watch(unreadLens, ...)</code>{" "}
-          fires only when the derived unread count changes — not on filter
-          switches.
+          Live <Code variant="success">hub.watch(unreadLens, ...)</Code> fires
+          only when the derived unread count changes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Tabs
-            value={filter}
-            onValueChange={(v) => setFilter(v as "all" | "unread")}
-          >
-            <TabsList className="h-8">
-              <TabsTrigger value="all" className="text-xs px-2.5">
-                All ({items.length})
-              </TabsTrigger>
-              <TabsTrigger value="unread" className="text-xs px-2.5">
-                Unread ({unread})
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <div className="flex items-center gap-1.5">
-            <Button size="sm" variant="outline" onClick={pushNotice} className="h-8 gap-1 text-xs">
-              <Plus className="h-3.5 w-3.5" />
-              Push
+          <div className="flex gap-1.5">
+            <Button size="xs" variant="primary" rounded onClick={pushNotice}>
+              <ButtonIcon>
+                <Plus className="h-3.5 w-3.5" />
+              </ButtonIcon>
+              <ButtonText>Push</ButtonText>
             </Button>
             <Button
-              size="sm"
-              variant="secondary"
+              size="xs"
+              variant="success"
+              rounded
               onClick={markAllRead}
               disabled={unread === 0}
-              className="h-8 gap-1 text-xs"
             >
-              <CheckCheck className="h-3.5 w-3.5" />
-              Read all
+              <ButtonIcon>
+                <CheckCheck className="h-3.5 w-3.5" />
+              </ButtonIcon>
+              <ButtonText>Read all</ButtonText>
             </Button>
           </div>
         </div>
 
-        {visible.length === 0 ? (
-          <p className="py-3 text-center text-sm text-muted-foreground">
-            All caught up!
-          </p>
-        ) : (
-          <ul className="space-y-2 max-h-52 overflow-y-auto pr-1">
-            {visible.map((notice) => (
-              <li
-                key={notice.id}
-                className="flex items-center justify-between gap-2 rounded-md border px-3 py-2"
-              >
-                <button
-                  type="button"
-                  onClick={() => markRead(notice.id)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                >
-                  <Badge
-                    variant={notice.read ? "outline" : "default"}
-                    className="h-2 w-2 rounded-full p-0 shrink-0"
-                    aria-label={notice.read ? "Read" : "Unread"}
-                  />
-                  <span
-                    className={
-                      notice.read
-                        ? "truncate text-sm text-muted-foreground"
-                        : "truncate text-sm font-medium"
-                    }
+        <Tabs
+          active={filter}
+          onTabChange={(v) => setFilter(v as "all" | "unread")}
+          size="sm"
+          aria-label="Filter notifications"
+        >
+          <Tab label={`All (${items.length})`} value="all">
+            {visible.length === 0 ? (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia>
+                    <Bell className="h-5 w-5 text-emerald-500" />
+                  </EmptyMedia>
+                  <EmptyTitle>All caught up!</EmptyTitle>
+                  <EmptyDescription>No notifications left.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <ul className="max-h-48 space-y-2 overflow-y-auto pt-1 pr-1">
+                {visible.map((notice) => (
+                  <li
+                    key={notice.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
                   >
-                    {notice.title}
-                  </span>
-                </button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
-                  onClick={() => dismiss(notice.id)}
-                  aria-label={`Dismiss ${notice.title}`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+                    <button
+                      type="button"
+                      onClick={() => markRead(notice.id)}
+                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    >
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                          notice.read ? "bg-slate-300 dark:bg-slate-600" : "bg-blue-500"
+                        }`}
+                        aria-label={notice.read ? "Read" : "Unread"}
+                      />
+                      <span
+                        className={
+                          notice.read
+                            ? "truncate text-sm opacity-55"
+                            : "truncate text-sm font-medium"
+                        }
+                      >
+                        {notice.title}
+                      </span>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => dismiss(notice.id)}
+                      aria-label={`Dismiss ${notice.title}`}
+                    >
+                      <ButtonIcon>
+                        <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                      </ButtonIcon>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Tab>
+          <Tab label={`Unread (${unread})`} value="unread">
+            {visible.length === 0 ? (
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia>
+                    <CheckCheck className="h-5 w-5 text-emerald-500" />
+                  </EmptyMedia>
+                  <EmptyTitle>Zero unread</EmptyTitle>
+                  <EmptyDescription>Everything has been read.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <ul className="max-h-48 space-y-2 overflow-y-auto pt-1 pr-1">
+                {visible.map((notice) => (
+                  <li
+                    key={notice.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => markRead(notice.id)}
+                      className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    >
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-500" />
+                      <span className="truncate text-sm font-medium">
+                        {notice.title}
+                      </span>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => dismiss(notice.id)}
+                      aria-label={`Dismiss ${notice.title}`}
+                    >
+                      <ButtonIcon>
+                        <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                      </ButtonIcon>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Tab>
+        </Tabs>
       </CardContent>
-      <CardFooter className="text-xs font-mono text-muted-foreground border-t pt-3">
+      <CardFooter className="border-t pt-3 font-mono text-xs opacity-75">
         Watcher log: {lastEvent}
       </CardFooter>
     </Card>

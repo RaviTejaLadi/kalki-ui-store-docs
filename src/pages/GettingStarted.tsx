@@ -10,21 +10,24 @@ import {
 import CodeBlock from "@/components/CodeBlock";
 import {
   Accordion,
-  AccordionContent,
+  AccordionBody,
+  AccordionHeader,
   AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "kalki-ui/accordion";
+import { Alert, AlertBody, AlertHeader } from "kalki-ui/alert";
+import { Badge, BadgeIcon } from "kalki-ui/badge";
+import { buttonVariants } from "kalki-ui/button";
 import {
   Card,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Heading } from "kalki-ui/heading";
+import { Paragraph } from "kalki-ui/paragraph";
+import { Stepper } from "kalki-ui/stepper";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 const step1Hub = `// src/hubs/useCounterHub.ts
 import { buildHub } from "kalki-ui-store";
@@ -42,11 +45,8 @@ export const useCounterHub = buildHub<CounterHub>((patch, read, hub) => ({
   count: 0,
   step: 1,
   setStep: (step) => patch({ step }),
-  // Function form receives the latest snapshot
   bump: () => patch((now) => ({ count: now.count + now.step })),
-  // Or read directly at any time
   drop: () => patch({ count: read().count - read().step }),
-  // Pass \`true\` as the 2nd arg to replace the entire snapshot
   reset: () => patch(hub.baseline(), true),
 }));`;
 
@@ -54,7 +54,6 @@ const step2Component = `// src/components/Counter.tsx
 import { useCounterHub } from "../hubs/useCounterHub";
 
 export function Counter() {
-  // Each lens subscribes to a single value so renders stay surgical
   const count = useCounterHub((s) => s.count);
   const bump = useCounterHub((s) => s.bump);
   const drop = useCounterHub((s) => s.drop);
@@ -82,12 +81,10 @@ export function setCountDirectly(next: number) {
   useCounterHub.patch({ count: next });
 }
 
-// Watch every snapshot transition outside React
 const stop = useCounterHub.watch((next, prev) => {
   console.log("Transition:", prev.count, "->", next.count);
 });
-
-// Call stop() when cleaning up, or useCounterHub.teardown() to remove all watchers.`;
+// stop() removes this watcher; useCounterHub.teardown() removes all watchers.`;
 
 const step4Core = `// src/hubs/sessionCore.ts — framework-free core consumed via useHub()
 import { buildCore, useHub } from "kalki-ui-store";
@@ -102,7 +99,6 @@ export const sessionCore = buildCore<{
   signOut: () => patch({ token: null }),
 }));
 
-// Use inside any React component
 export function SessionBadge() {
   const token = useHub(sessionCore, (s) => s.token);
   return <span>{token ? "Signed in" : "Guest"}</span>;
@@ -112,152 +108,168 @@ function GettingStarted() {
   return (
     <div className="max-w-4xl space-y-10">
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Rocket className="h-3.5 w-3.5" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="primary" pill>
+            <BadgeIcon aria-hidden="true">
+              <Rocket className="h-3.5 w-3.5" />
+            </BadgeIcon>
             Quick Start
           </Badge>
-          <Badge variant="outline">~4 min read</Badge>
+          <Badge variant="success" pill>
+            ~4 min read
+          </Badge>
         </div>
-        <h1 className="text-4xl font-bold tracking-tight">Getting Started</h1>
-        <p className="text-lg text-muted-foreground">
-          Install{" "}
-          <code className="font-mono text-base text-foreground">
-            kalki-ui-store
-          </code>{" "}
-          and build your first reactive hub step by step.
-        </p>
+        <Heading as="h1" className="text-4xl font-bold tracking-tight">
+          <span className="brand-gradient-text">Getting Started</span>
+        </Heading>
+        <Paragraph size="lg" className="opacity-80">
+          Install <Code variant="primary">kalki-ui-store</Code> and build your
+          first reactive hub step by step.
+        </Paragraph>
       </div>
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2">
+        <Heading as="h2" className="flex items-center gap-2 text-2xl font-semibold">
           <Terminal className="h-5 w-5" />
-          <h2 className="text-2xl font-semibold tracking-tight">
-            1. Installation
-          </h2>
-        </div>
-        <Tabs defaultValue="npm">
-          <TabsList>
-            <TabsTrigger value="npm">npm</TabsTrigger>
-            <TabsTrigger value="pnpm">pnpm</TabsTrigger>
-            <TabsTrigger value="yarn">yarn</TabsTrigger>
-            <TabsTrigger value="bun">bun</TabsTrigger>
-          </TabsList>
-          <TabsContent value="npm">
-            <CodeBlock code="npm install kalki-ui-store" language="bash" title="terminal" />
-          </TabsContent>
-          <TabsContent value="pnpm">
-            <CodeBlock code="pnpm add kalki-ui-store" language="bash" title="terminal" />
-          </TabsContent>
-          <TabsContent value="yarn">
-            <CodeBlock code="yarn add kalki-ui-store" language="bash" title="terminal" />
-          </TabsContent>
-          <TabsContent value="bun">
-            <CodeBlock code="bun add kalki-ui-store" language="bash" title="terminal" />
-          </TabsContent>
+          1. Installation
+        </Heading>
+        <Tabs size="sm" aria-label="Package manager">
+          <Tab label="npm" value="npm">
+            <div className="pt-2">
+              <CodeBlock code="npm install kalki-ui-store" language="bash" title="terminal" />
+            </div>
+          </Tab>
+          <Tab label="pnpm" value="pnpm">
+            <div className="pt-2">
+              <CodeBlock code="pnpm add kalki-ui-store" language="bash" title="terminal" />
+            </div>
+          </Tab>
+          <Tab label="yarn" value="yarn">
+            <div className="pt-2">
+              <CodeBlock code="yarn add kalki-ui-store" language="bash" title="terminal" />
+            </div>
+          </Tab>
+          <Tab label="bun" value="bun">
+            <div className="pt-2">
+              <CodeBlock code="bun add kalki-ui-store" language="bash" title="terminal" />
+            </div>
+          </Tab>
         </Tabs>
 
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertTitle>Zero runtime dependencies</AlertTitle>
-          <AlertDescription>
-            Requires only{" "}
-            <code className="font-mono text-xs">react &gt;= 16.8.0</code>. In
+        <Alert variant="info">
+          <AlertHeader className="flex items-center gap-2">
+            <Info className="h-4 w-4" />
+            <span>Zero runtime dependencies</span>
+          </AlertHeader>
+          <AlertBody>
+            Requires only <Code variant="info">react &gt;= 16.8.0</Code>. In
             React 18 &amp; 19 it uses native{" "}
-            <code className="font-mono text-xs">useSyncExternalStore</code> with
-            SSR snapshots from{" "}
-            <code className="font-mono text-xs">hub.baseline()</code>; in React
-            16.8 / 17 it falls back cleanly.
-          </AlertDescription>
+            <Code variant="info">useSyncExternalStore</Code> with SSR snapshots
+            from <Code variant="primary">hub.baseline()</Code>; in React 16.8 /
+            17 it falls back cleanly.
+          </AlertBody>
         </Alert>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            2. Build your first Hub
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Pass a setup function receiving{" "}
-            <code className="font-mono text-foreground">(patch, read, hub)</code>.
-            Plain partial objects passed to{" "}
-            <code className="font-mono text-foreground">patch()</code> merge
-            shallowly — pass{" "}
-            <code className="font-mono text-foreground">true</code> to replace
-            the whole snapshot.
-          </p>
-        </div>
+        <Heading as="h2" className="text-2xl font-semibold">
+          2. Guided Walkthrough
+        </Heading>
+        <Stepper>
+          <Stepper.Step title="Define your reactive Hub" status="complete">
+            <Stepper.Description>
+              Pass a setup function receiving (patch, read, hub). Partial objects
+              merge shallowly — pass true to replace the entire snapshot.
+            </Stepper.Description>
+            <Stepper.CodeBlock language="ts" code={step1Hub} />
+          </Stepper.Step>
 
-        <CodeBlock title="src/hubs/useCounterHub.ts" language="ts" code={step1Hub} />
-        <CodeBlock title="src/components/Counter.tsx" language="tsx" code={step2Component} />
-        <CodeBlock title="src/utils/telemetry.ts" language="ts" code={step3Outside} />
+          <Stepper.Step step="2" title="Read slices inside React" status="current">
+            <Stepper.Description>
+              Each lens subscribes to a single value so renders stay surgical.
+            </Stepper.Description>
+            <Stepper.CodeBlock language="tsx" code={step2Component} />
+          </Stepper.Step>
 
-        <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Wrap object/array lenses with usePick()</AlertTitle>
-          <AlertDescription>
-            Returning a new object like{" "}
-            <code className="font-mono text-xs">
-              useCounterHub((s) =&gt; (&#123; count: s.count, bump: s.bump &#125;))
-            </code>{" "}
-            allocates a fresh reference on every update. Wrap it in{" "}
-            <code className="font-mono text-xs">usePick(...)</code> or use
-            separate primitive lenses instead.
-          </AlertDescription>
+          <Stepper.Step step="3" title="Read, patch & watch outside React" status="upcoming">
+            <Stepper.Description>
+              Use hub.read(), hub.patch(), and hub.watch() from services,
+              WebSockets, timers, or utility modules.
+            </Stepper.Description>
+            <Stepper.CodeBlock language="ts" code={step3Outside} />
+          </Stepper.Step>
+        </Stepper>
+
+        <Alert variant="danger">
+          <AlertHeader className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4" />
+            <span>Wrap object/array lenses with usePick()</span>
+          </AlertHeader>
+          <AlertBody>
+            Returning a fresh object like{" "}
+            <Code variant="danger">
+              {"useCounterHub((s) => ({ count: s.count, bump: s.bump }))"}
+            </Code>{" "}
+            creates a new reference on every update. Wrap it in{" "}
+            <Code variant="success">usePick(...)</Code> or select primitive
+            fields separately.
+          </AlertBody>
         </Alert>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            3. Framework-free Cores with useHub()
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            When you want to create state in pure TypeScript modules without
-            importing React, use{" "}
-            <code className="font-mono text-foreground">buildCore()</code> from{" "}
-            <code className="font-mono text-foreground">kalki-ui-store/core</code>{" "}
-            and connect components with{" "}
-            <code className="font-mono text-foreground">useHub()</code>.
-          </p>
-        </div>
+        <Heading as="h2" className="text-2xl font-semibold">
+          3. Framework-free Cores with useHub()
+        </Heading>
+        <Paragraph className="opacity-80">
+          When you want pure TypeScript modules without importing React, use{" "}
+          <Code variant="info">buildCore()</Code> from{" "}
+          <Code variant="primary">kalki-ui-store/core</Code> and connect
+          components via <Code variant="info">useHub()</Code>.
+        </Paragraph>
         <CodeBlock title="src/hubs/sessionCore.ts" language="tsx" code={step4Core} />
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <Heading as="h2" className="text-2xl font-semibold">
           Package Entrypoints
-        </h2>
+        </Heading>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             {
               title: "kalki-ui-store",
               tag: "Full Bundle",
+              variant: "primary" as const,
+              accent: "accent-card-blue",
               desc: "React helpers (buildHub, useHub, usePick, buildScopedHub) plus every core and plugin export.",
             },
             {
               title: "kalki-ui-store/core",
               tag: "Zero React",
+              variant: "info" as const,
+              accent: "accent-card-cyan",
               desc: "Framework-agnostic engine: buildCore, isFlatEqual, memoLens, rewrite, isDrafted, unwrapDraft, rawValue, freezeOutput.",
             },
             {
               title: "kalki-ui-store/plugins",
               tag: "Plugin Kits",
+              variant: "help" as const,
+              accent: "accent-card-violet",
               desc: "Composable enhancers: draftKit, saveKit, jsonAdapter, inspectKit, watchLensKit, and traceKit.",
             },
           ].map((pkg) => (
-            <Card key={pkg.title}>
+            <Card key={pkg.title} className={pkg.accent}>
               <CardHeader>
-                <Badge variant="secondary" className="w-fit">
+                <Badge variant={pkg.variant} pill size="sm" className="w-fit">
                   {pkg.tag}
                 </Badge>
-                <CardTitle className="pt-1 font-mono text-sm">
+                <CardTitle className="pt-2 font-mono text-sm">
                   {pkg.title}
                 </CardTitle>
                 <CardDescription>{pkg.desc}</CardDescription>
@@ -268,62 +280,64 @@ function GettingStarted() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold tracking-tight">FAQ</h2>
-        <Accordion type="single" collapsible className="w-full rounded-lg border px-4">
-          <AccordionItem value="provider">
-            <AccordionTrigger>Do I need a Provider component?</AccordionTrigger>
-            <AccordionContent>
-              No. Hubs created with{" "}
-              <code className="font-mono text-xs">buildHub()</code> work in any
-              component directly. Reach for{" "}
-              <code className="font-mono text-xs">buildScopedHub()</code> and
-              its <code className="font-mono text-xs">&lt;Boundary&gt;</code>{" "}
-              only when you need isolated instances for SSR requests, reusable
-              widgets, or parallel tests.
-            </AccordionContent>
+        <Heading as="h2" className="text-2xl font-semibold">
+          FAQ
+        </Heading>
+        <Accordion type="single" defaultOpenKeys={["provider"]} size="md">
+          <AccordionItem>
+            <AccordionHeader eventKey="provider">
+              Do I need a Provider component?
+            </AccordionHeader>
+            <AccordionBody eventKey="provider">
+              No. Hubs created with <Code variant="primary">buildHub()</Code>{" "}
+              work directly in any component. Use{" "}
+              <Code variant="warning">buildScopedHub()</Code> and its{" "}
+              <Code variant="warning">&lt;Boundary&gt;</Code> only when you need
+              isolated instances for SSR requests, reusable widgets, or parallel
+              tests.
+            </AccordionBody>
           </AccordionItem>
-          <AccordionItem value="drafts">
-            <AccordionTrigger>How does draft editing work with zero dependencies?</AccordionTrigger>
-            <AccordionContent>
-              <code className="font-mono text-xs">rewrite()</code> and{" "}
-              <code className="font-mono text-xs">draftKit()</code> use a
-              built-in copy-on-write Proxy engine supporting plain objects,
-              arrays, <code className="font-mono text-xs">Map</code>,{" "}
-              <code className="font-mono text-xs">Set</code>, and frozen inputs
-              while keeping untouched branches referentially identical.
-            </AccordionContent>
+          <AccordionItem>
+            <AccordionHeader eventKey="drafts">
+              How does draft editing work with zero dependencies?
+            </AccordionHeader>
+            <AccordionBody eventKey="drafts">
+              <Code variant="help">rewrite()</Code> and{" "}
+              <Code variant="help">draftKit()</Code> use a built-in
+              copy-on-write Proxy engine supporting plain objects, arrays, Map,
+              Set, and frozen inputs while keeping untouched branches identical.
+            </AccordionBody>
           </AccordionItem>
-          <AccordionItem value="reset" className="border-b-0">
-            <AccordionTrigger>How do I reset a hub back to its starting snapshot?</AccordionTrigger>
-            <AccordionContent>
-              Call{" "}
-              <code className="font-mono text-xs">
-                patch(hub.baseline(), true)
-              </code>{" "}
+          <AccordionItem>
+            <AccordionHeader eventKey="reset">
+              How do I reset a hub back to its starting snapshot?
+            </AccordionHeader>
+            <AccordionBody eventKey="reset">
+              Call <Code variant="success">patch(hub.baseline(), true)</Code>{" "}
               inside any hub method (or{" "}
-              <code className="font-mono text-xs">
-                myHub.patch(myHub.baseline(), true)
-              </code>{" "}
-              outside React). The <code className="font-mono text-xs">true</code>{" "}
-              flag replaces the entire snapshot cleanly, including removing any
-              dynamically added keys.
-            </AccordionContent>
+              <Code variant="success">myHub.patch(myHub.baseline(), true)</Code>{" "}
+              outside React). The <Code variant="secondary">true</Code> flag
+              replaces the full snapshot cleanly, including removing dynamic keys.
+            </AccordionBody>
           </AccordionItem>
         </Accordion>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-muted/40 p-4">
-        <div className="flex items-center gap-2 text-sm">
-          <CheckCircle2 className="h-4 w-4 text-foreground" />
-          <span>Next, explore lenses, plugin kits, draft rewrites, and SSR boundaries.</span>
-        </div>
-        <Button asChild size="sm" className="gap-1.5">
-          <Link to="/core-concepts">
-            Core Concepts
+      <Card className="accent-card-emerald">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-sm">
+            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+            <span>Next, explore lenses, plugin kits, draft rewrites, and SSR boundaries.</span>
+          </div>
+          <Link
+            to="/core-concepts"
+            className={buttonVariants({ variant: "primary", size: "sm", rounded: true })}
+          >
+            <span>Core Concepts</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </Button>
-      </div>
+        </CardHeader>
+      </Card>
     </div>
   );
 }

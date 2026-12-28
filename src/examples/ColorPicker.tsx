@@ -1,14 +1,13 @@
 import { buildHub, draftKit } from "kalki-ui-store";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button } from "kalki-ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+} from "kalki-ui/card";
 
 interface ColorHub {
   red: number;
@@ -24,9 +23,9 @@ const rgbToHex = (r: number, g: number, b: number) =>
 
 const useColorHub = buildHub<ColorHub>()(
   draftKit((patch) => ({
-    red: 99,
-    green: 102,
-    blue: 241,
+    red: 124,
+    green: 58,
+    blue: 237,
     saved: [],
     setChannel: (channel, value) =>
       patch((draft) => {
@@ -46,28 +45,31 @@ const useColorHub = buildHub<ColorHub>()(
 function ColorSlider({
   channel,
   value,
+  accent,
   onChange,
 }: {
   channel: "red" | "green" | "blue";
   value: number;
+  accent: string;
   onChange: (value: number) => void;
 }) {
   const id = `color-${channel}`;
   return (
     <div className="flex items-center gap-3">
-      <Label htmlFor={id} className="w-12 capitalize text-muted-foreground">
+      <label htmlFor={id} className="w-12 text-xs font-medium capitalize opacity-75">
         {channel}
-      </Label>
+      </label>
       <input
         id={id}
         type="range"
         min="0"
         max="255"
         value={value}
+        style={{ accentColor: accent }}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
         className="flex-1 cursor-pointer"
       />
-      <span className="w-10 text-right font-mono text-xs tabular-nums">
+      <span className="w-9 text-right font-mono text-xs tabular-nums">
         {value}
       </span>
     </div>
@@ -87,9 +89,9 @@ function ColorPicker() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Color Picker</CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="help" pill size="sm" className="font-mono">
             draftKit()
           </Badge>
         </div>
@@ -100,13 +102,13 @@ function ColorPicker() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div
-          className="flex h-24 w-full items-end justify-end rounded-md border p-2"
+          className="flex h-24 w-full items-end justify-end rounded-lg border p-2 shadow-inner"
           style={{
             backgroundColor: `rgb(${red}, ${green}, ${blue})`,
             forcedColorAdjust: "none",
           }}
         >
-          <Badge variant="secondary" className="font-mono">
+          <Badge variant="light" pill size="sm" className="font-mono">
             {hex}
           </Badge>
         </div>
@@ -115,34 +117,35 @@ function ColorPicker() {
           <ColorSlider
             channel="red"
             value={red}
+            accent="#ef4444"
             onChange={(v) => setChannel("red", v)}
           />
           <ColorSlider
             channel="green"
             value={green}
+            accent="#10b981"
             onChange={(v) => setChannel("green", v)}
           />
           <ColorSlider
             channel="blue"
             value={blue}
+            accent="#3b82f6"
             onChange={(v) => setChannel("blue", v)}
           />
         </div>
 
-        <Button onClick={saveSwatch} className="w-full">
+        <Button variant="help" size="md" block rounded onClick={saveSwatch}>
           Save Swatch ({hex})
         </Button>
 
         {saved.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
-              Saved Swatches
-            </p>
+            <p className="text-xs font-medium opacity-70">Saved Swatches</p>
             <div className="flex flex-wrap gap-2">
               {saved.map((color, index) => (
                 <div
                   key={`${color}-${index}`}
-                  className="h-8 w-8 rounded-md border"
+                  className="h-8 w-8 rounded-lg border shadow-sm"
                   style={{ backgroundColor: color, forcedColorAdjust: "none" }}
                   title={color}
                 />

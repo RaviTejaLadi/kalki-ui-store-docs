@@ -1,18 +1,13 @@
 import { buildHub, draftKit } from "kalki-ui-store";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "kalki-ui/badge";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import {
-  Tabs as ShadcnTabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+} from "kalki-ui/card";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 interface TabItem {
   id: string;
@@ -64,35 +59,31 @@ function TabsExample() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Controlled Tabs</CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="help" pill size="sm" className="font-mono">
             draftKit()
           </Badge>
         </div>
         <CardDescription>
-          shadcn/ui Tabs controlled directly by a reactive hub.
+          kalki-ui Segmented Tabs controlled directly by a reactive hub.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ShadcnTabs value={activeId} onValueChange={setActiveId}>
-          <TabsList className="grid w-full grid-cols-3">
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id}>
-                {tab.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        <Tabs
+          active={activeId}
+          onTabChange={setActiveId}
+          size="sm"
+          aria-label="Controlled tabs demo"
+        >
           {tabs.map((tab) => (
-            <TabsContent
-              key={tab.id}
-              value={tab.id}
-              className="rounded-md border bg-muted/30 p-4 text-sm text-muted-foreground"
-            >
-              {tab.content}
-            </TabsContent>
+            <Tab key={tab.id} label={tab.title} value={tab.id}>
+              <div className="rounded-lg border p-4 text-sm opacity-85">
+                {tab.content}
+              </div>
+            </Tab>
           ))}
-        </ShadcnTabs>
+        </Tabs>
       </CardContent>
     </Card>
   );

@@ -1,7 +1,7 @@
 import { buildHub, draftKit } from "kalki-ui-store";
 import { Redo2, RotateCcw, Undo2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button, ButtonIcon, ButtonText } from "kalki-ui/button";
 import {
   Card,
   CardContent,
@@ -9,8 +9,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
+} from "kalki-ui/card";
 
 interface EditorHub {
   past: string[];
@@ -67,9 +66,9 @@ function UndoRedoEditor() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>Undo / Redo Editor</CardTitle>
-          <Badge variant="outline" className="font-mono">
+          <Badge variant="help" pill size="sm" className="font-mono">
             draftKit() + baseline()
           </Badge>
         </div>
@@ -81,45 +80,54 @@ function UndoRedoEditor() {
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="outline"
+            variant="info"
             size="sm"
+            rounded
             onClick={undo}
             disabled={pastCount === 0}
-            className="gap-1.5"
           >
-            <Undo2 className="h-3.5 w-3.5" />
-            Undo ({pastCount})
+            <ButtonIcon>
+              <Undo2 className="h-3.5 w-3.5" />
+            </ButtonIcon>
+            <ButtonText>Undo ({pastCount})</ButtonText>
           </Button>
           <Button
-            variant="outline"
+            variant="primary"
             size="sm"
+            rounded
             onClick={redo}
             disabled={futureCount === 0}
-            className="gap-1.5"
           >
-            <Redo2 className="h-3.5 w-3.5" />
-            Redo ({futureCount})
+            <ButtonIcon>
+              <Redo2 className="h-3.5 w-3.5" />
+            </ButtonIcon>
+            <ButtonText>Redo ({futureCount})</ButtonText>
           </Button>
           <Button
             variant="ghost"
             size="sm"
+            rounded
             onClick={reset}
-            className="ml-auto gap-1.5"
+            className="ml-auto"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            <ButtonIcon>
+              <RotateCcw className="h-3.5 w-3.5" />
+            </ButtonIcon>
+            <ButtonText>Reset</ButtonText>
           </Button>
         </div>
-        <Textarea
+        <textarea
           value={present}
           onChange={(e) => write(e.target.value)}
           aria-label="Document editor with undo and redo"
-          className="min-h-[120px] font-mono text-sm"
+          className="k-textarea min-h-[120px] font-mono text-sm"
         />
       </CardContent>
-      <CardFooter className="justify-between text-xs text-muted-foreground">
+      <CardFooter className="justify-between border-t pt-3 text-xs opacity-70">
         <span>{present.length} characters</span>
-        <span>{pastCount + futureCount + 1} snapshot(s) in stack</span>
+        <Badge variant="secondary" pill size="sm">
+          {pastCount + futureCount + 1} snapshot(s)
+        </Badge>
       </CardFooter>
     </Card>
   );

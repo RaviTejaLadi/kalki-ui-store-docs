@@ -1,7 +1,7 @@
 import { buildCore, draftKit, useHub } from "kalki-ui-store";
 import { Mail, Phone, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "kalki-ui/badge";
+import { Button } from "kalki-ui/button";
 import {
   Card,
   CardContent,
@@ -9,9 +9,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
 
 interface ProfileCore {
   name: string;
@@ -45,75 +44,69 @@ function UserProfile() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>User Profile</CardTitle>
-          <Badge variant="secondary" className="font-mono">
+          <Badge variant="info" pill size="sm" className="font-mono">
             buildCore() + useHub()
           </Badge>
         </div>
         <CardDescription>
           Framework-free core module bound into React with{" "}
-          <code className="font-mono text-xs">useHub(profileCore)</code>.
+          <Code variant="info">useHub(profileCore)</Code>.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="space-y-1.5">
-          <Label
-            htmlFor="profile-name"
-            className="flex items-center gap-1.5 text-muted-foreground"
-          >
-            <User className="h-3.5 w-3.5" /> Name
-          </Label>
+        <div className="space-y-1">
+          <label htmlFor="profile-name" className="flex items-center gap-1.5 text-xs font-medium opacity-75">
+            <User className="h-3.5 w-3.5 text-blue-500" /> Name
+          </label>
           {profile.editing ? (
-            <Input
+            <input
               id="profile-name"
+              className="k-input"
               value={profile.name}
               onChange={(e) => profile.setField("name", e.target.value)}
             />
           ) : (
-            <p className="text-sm font-medium rounded-md border bg-muted/40 px-3 py-2">
+            <p className="rounded-lg border px-3 py-2 text-sm font-medium">
               {profile.name}
             </p>
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <Label
-            htmlFor="profile-email"
-            className="flex items-center gap-1.5 text-muted-foreground"
-          >
-            <Mail className="h-3.5 w-3.5" /> Email
-          </Label>
+        <div className="space-y-1">
+          <label htmlFor="profile-email" className="flex items-center gap-1.5 text-xs font-medium opacity-75">
+            <Mail className="h-3.5 w-3.5 text-violet-500" /> Email
+          </label>
           {profile.editing ? (
-            <Input
+            <input
               id="profile-email"
               type="email"
+              className="k-input"
               value={profile.email}
               onChange={(e) => profile.setField("email", e.target.value)}
             />
           ) : (
-            <p className="text-sm font-medium rounded-md border bg-muted/40 px-3 py-2">
+            <p className="rounded-lg border px-3 py-2 text-sm font-medium">
               {profile.email}
             </p>
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <Label
-            htmlFor="profile-phone"
-            className="flex items-center gap-1.5 text-muted-foreground"
-          >
-            <Phone className="h-3.5 w-3.5" /> Phone
-          </Label>
+        <div className="space-y-1">
+          <label htmlFor="profile-phone" className="flex items-center gap-1.5 text-xs font-medium opacity-75">
+            <Phone className="h-3.5 w-3.5 text-emerald-500" /> Phone
+          </label>
           {profile.editing ? (
-            <Input
+            <input
               id="profile-phone"
               type="tel"
+              className="k-input"
               value={profile.phone}
               onChange={(e) => profile.setField("phone", e.target.value)}
             />
           ) : (
-            <p className="text-sm font-medium rounded-md border bg-muted/40 px-3 py-2">
+            <p className="rounded-lg border px-3 py-2 text-sm font-medium">
               {profile.phone}
             </p>
           )}
@@ -121,8 +114,10 @@ function UserProfile() {
       </CardContent>
       <CardFooter>
         <Button
-          className="w-full"
-          variant={profile.editing ? "default" : "secondary"}
+          block
+          rounded
+          size="md"
+          variant={profile.editing ? "success" : "primary"}
           onClick={profile.toggleEditing}
         >
           {profile.editing ? "Save Profile" : "Edit Profile"}

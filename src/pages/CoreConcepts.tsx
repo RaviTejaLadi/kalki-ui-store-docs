@@ -8,17 +8,18 @@ import {
   Workflow,
 } from "lucide-react";
 import CodeBlock from "@/components/CodeBlock";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertBody, AlertHeader } from "kalki-ui/alert";
+import { Badge, BadgeIcon } from "kalki-ui/badge";
+import { buttonVariants } from "kalki-ui/button";
 import {
   Card,
   CardDescription,
   CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "kalki-ui/card";
+import { Code } from "kalki-ui/code";
+import { Heading } from "kalki-ui/heading";
+import { Paragraph } from "kalki-ui/paragraph";
+import { Tab, Tabs } from "kalki-ui/tabs";
 
 const pickExample = `import { buildHub, usePick } from "kalki-ui-store";
 
@@ -33,7 +34,6 @@ const useAccountHub = buildHub<{
 }));
 
 function AccountLabel() {
-  // Re-renders ONLY when name or email changes — ignores unreadCount!
   const { name, email } = useAccountHub(
     usePick((s) => ({ name: s.name, email: s.email }))
   );
@@ -58,7 +58,6 @@ interface PrefsHub {
   setDensity: (density: "comfortable" | "compact") => void;
 }
 
-// Curried buildHub<PrefsHub>()(...) preserves every plugin's type augmentation
 export const usePrefsHub = buildHub<PrefsHub>()(
   traceKit(
     inspectKit(
@@ -98,17 +97,11 @@ export const usePrefsHub = buildHub<PrefsHub>()(
   )
 );
 
-// Targeted lens watcher (enabled by watchLensKit):
 usePrefsHub.watch(
   (s) => s.sidebar.open,
   (isOpen, wasOpen) => console.log("Sidebar:", wasOpen, "->", isOpen),
   { immediate: true }
-);
-
-// Persistence handle (enabled by saveKit):
-usePrefsHub.storage.isReady();
-// usePrefsHub.storage.restore();
-// usePrefsHub.storage.wipe();`;
+);`;
 
 const rewriteSnippet = `import { rewrite, isDrafted, unwrapDraft, rawValue } from "kalki-ui-store";
 
@@ -118,15 +111,14 @@ const snapshot = {
 };
 
 const updated = rewrite(snapshot, (draft) => {
-  console.log(isDrafted(draft));            // true
-  console.log(rawValue(draft));             // exact \`snapshot\` reference
+  console.log(isDrafted(draft));
+  console.log(rawValue(draft));
   draft.profile.skills.push("compilers");
-  console.log(unwrapDraft(draft.profile));  // plain copy safe to log
+  console.log(unwrapDraft(draft.profile));
 });
 
 console.log(updated === snapshot);                // false
-console.log(updated.layout === snapshot.layout);  // true (structural sharing)
-console.log(snapshot.profile.skills);             // ["math"] (untouched)`;
+console.log(updated.layout === snapshot.layout);  // true (structural sharing)`;
 
 const memoLensSnippet = `import { memoLens, buildHub } from "kalki-ui-store";
 
@@ -136,15 +128,11 @@ interface Item {
   done: boolean;
 }
 
-const useListHub = buildHub<{
-  items: Item[];
-  query: string;
-}>(() => ({
+const useListHub = buildHub<{ items: Item[]; query: string }>(() => ({
   items: [],
   query: "",
 }));
 
-// Recomputes ONLY when items or query changes
 const visibleItems = memoLens(
   (s: { items: Item[]; query: string }) => s.items,
   (s) => s.query,
@@ -152,12 +140,7 @@ const visibleItems = memoLens(
     const q = query.trim().toLowerCase();
     return q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
   }
-);
-
-export function FilteredCount() {
-  const count = useListHub((s) => visibleItems(s).length);
-  return <span>{count} visible</span>;
-}`;
+);`;
 
 const scopedSnippet = `import { buildScopedHub } from "kalki-ui-store";
 
@@ -177,162 +160,155 @@ export function Page() {
       <PanelHub.Boundary seed={{ heading: "Billing" }}>
         <PanelButton />
       </PanelHub.Boundary>
-
       <PanelHub.Boundary seed={{ heading: "Security" }}>
         <PanelButton />
       </PanelHub.Boundary>
     </>
   );
-}
-
-function PanelButton() {
-  const heading = PanelHub.useHub((s) => s.heading);
-  const open = PanelHub.useHub((s) => s.open);
-  const toggle = PanelHub.useHub((s) => s.toggle);
-
-  return (
-    <button onClick={toggle}>
-      {heading}: {open ? "Open" : "Closed"}
-    </button>
-  );
 }`;
+
+const kitCards: Array<{
+  name: string;
+  variant: "help" | "primary" | "info" | "success" | "warning" | "secondary";
+  accent: string;
+  desc: string;
+}> = [
+  { name: "draftKit()", variant: "help", accent: "accent-card-violet", desc: "Mutate drafts inside patch((draft) => ...); deletions via delete draft.key are preserved." },
+  { name: "saveKit()", variant: "primary", accent: "accent-card-blue", desc: "Sync or async storage via jsonAdapter(), field picking, versioning, upgrades, and hub.storage." },
+  { name: "inspectKit()", variant: "info", accent: "accent-card-cyan", desc: "Connects to browser DevTools time-travel with tagged patches, RESET, ROLLBACK, and JUMP_TO_STATE." },
+  { name: "watchLensKit()", variant: "success", accent: "accent-card-emerald", desc: "Adds hub.watch(lens, listener, { compare, immediate }) for surgical outside-React listeners." },
+  { name: "traceKit()", variant: "warning", accent: "accent-card-amber", desc: "Grouped console traces displaying before/after snapshots, tag name, and patch duration." },
+  { name: "jsonAdapter()", variant: "secondary", accent: "accent-card-blue", desc: "Wraps localStorage, sessionStorage, or async storages with safe SSR and privacy-mode guards." },
+];
 
 function CoreConcepts() {
   return (
     <div className="max-w-4xl space-y-10">
       <div className="space-y-3">
-        <Badge variant="secondary" className="gap-1">
-          <Lightbulb className="h-3.5 w-3.5" />
+        <Badge variant="help" pill>
+          <BadgeIcon aria-hidden="true">
+            <Lightbulb className="h-3.5 w-3.5" />
+          </BadgeIcon>
           Architecture &amp; Patterns
         </Badge>
-        <h1 className="text-4xl font-bold tracking-tight">Core Concepts</h1>
-        <p className="text-lg text-muted-foreground">
+        <Heading as="h1" className="text-4xl font-bold tracking-tight">
+          <span className="brand-gradient-text">Core Concepts</span>
+        </Heading>
+        <Paragraph size="lg" className="opacity-80">
           Master lenses, plugin kits, copy-on-write rewrites, memoized derived
           computations, and scoped SSR boundaries.
-        </p>
+        </Paragraph>
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <Heading as="h2" className="text-2xl font-semibold">
           Lenses &amp; Flat Equality
-        </h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
+        </Heading>
+        <Paragraph className="opacity-80">
           Components only re-render when the value returned by their lens
-          changes according to{" "}
-          <code className="font-mono text-foreground">Object.is</code> (or a
-          custom comparator such as{" "}
-          <code className="font-mono text-foreground">isFlatEqual</code>). Wrap
-          multi-field object or array lenses in{" "}
-          <code className="font-mono text-foreground">usePick()</code>.
-        </p>
+          changes according to <Code variant="secondary">Object.is</Code> (or{" "}
+          <Code variant="info">isFlatEqual</Code>). Wrap multi-field object or
+          array lenses in <Code variant="primary">usePick()</Code>.
+        </Paragraph>
         <CodeBlock title="AccountLabel.tsx" language="tsx" code={pickExample} />
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2">
+        <Heading as="h2" className="flex items-center gap-2 text-2xl font-semibold">
           <Layers className="h-5 w-5" />
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Composable Plugin Kits
-          </h2>
-        </div>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Every plugin kit wraps a hub setup function cleanly. Use curried{" "}
-          <code className="font-mono text-foreground">buildHub&lt;T&gt;()(...)</code>{" "}
-          so TypeScript carries{" "}
-          <code className="font-mono text-foreground">.storage</code>, lens{" "}
-          <code className="font-mono text-foreground">.watch()</code>, and
-          draft-enabled <code className="font-mono text-foreground">patch()</code>{" "}
-          types through every layer.
-        </p>
+          Composable Plugin Kits
+        </Heading>
+        <Paragraph className="opacity-80">
+          Use curried <Code variant="help">{"buildHub<T>()(...)"}</Code> so
+          TypeScript carries <Code variant="primary">.storage</Code>, lens{" "}
+          <Code variant="success">.watch()</Code>, and draft-enabled{" "}
+          <Code variant="help">patch()</Code> types through every layer.
+        </Paragraph>
         <CodeBlock title="usePrefsHub.ts" language="ts" code={kitComposition} />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { name: "draftKit()", desc: "Mutate drafts inside patch((draft) => ...); deletions via delete draft.key are preserved." },
-            { name: "saveKit()", desc: "Sync or async storage via jsonAdapter(), field picking, versioning, upgrades, and hub.storage." },
-            { name: "inspectKit()", desc: "Connects to browser DevTools time-travel with tagged patches, RESET, ROLLBACK, and JUMP_TO_STATE." },
-            { name: "watchLensKit()", desc: "Adds hub.watch(lens, listener, { compare, immediate }) for surgical outside-React listeners." },
-            { name: "traceKit()", desc: "Grouped console traces displaying before/after snapshots, tag name, and patch duration." },
-            { name: "jsonAdapter()", desc: "Wraps localStorage, sessionStorage, or async storages with safe SSR and privacy-mode guards." },
-          ].map((kit) => (
-            <Card key={kit.name}>
-              <CardHeader className="p-4">
-                <CardTitle className="font-mono text-sm">{kit.name}</CardTitle>
-                <CardDescription className="text-xs">{kit.desc}</CardDescription>
+          {kitCards.map((kit) => (
+            <Card key={kit.name} className={kit.accent}>
+              <CardHeader>
+                <Badge variant={kit.variant} size="sm" className="w-fit font-mono">
+                  {kit.name}
+                </Badge>
+                <CardDescription className="pt-1.5 text-xs">
+                  {kit.desc}
+                </CardDescription>
               </CardHeader>
             </Card>
           ))}
         </div>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2">
+        <Heading as="h2" className="flex items-center gap-2 text-2xl font-semibold">
           <Workflow className="h-5 w-5" />
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Draft Rewrites &amp; Memoized Lenses
-          </h2>
-        </div>
-        <Tabs defaultValue="rewrite">
-          <TabsList>
-            <TabsTrigger value="rewrite">rewrite() Draft Engine</TabsTrigger>
-            <TabsTrigger value="memo">memoLens() Derived Values</TabsTrigger>
-          </TabsList>
-          <TabsContent value="rewrite">
-            <CodeBlock title="rewriteExample.ts" language="ts" code={rewriteSnippet} />
-          </TabsContent>
-          <TabsContent value="memo">
-            <CodeBlock title="memoLensExample.tsx" language="tsx" code={memoLensSnippet} />
-          </TabsContent>
+          Draft Rewrites &amp; Memoized Lenses
+        </Heading>
+        <Tabs size="sm" aria-label="Core utilities">
+          <Tab label="rewrite() Draft Engine" value="rewrite">
+            <div className="pt-2">
+              <CodeBlock title="rewriteExample.ts" language="ts" code={rewriteSnippet} />
+            </div>
+          </Tab>
+          <Tab label="memoLens() Derived Values" value="memo">
+            <div className="pt-2">
+              <CodeBlock title="memoLensExample.ts" language="ts" code={memoLensSnippet} />
+            </div>
+          </Tab>
         </Tabs>
 
-        <Alert>
-          <ShieldCheck className="h-4 w-4" />
-          <AlertTitle>One update style per rewrite callback</AlertTitle>
-          <AlertDescription>
-            Inside <code className="font-mono text-xs">rewrite()</code> or a{" "}
-            <code className="font-mono text-xs">draftKit()</code> callback,
-            either mutate <code className="font-mono text-xs">draft</code> in
-            place OR return a new value — doing both throws an error so updates
-            are never silently lost.
-          </AlertDescription>
+        <Alert variant="warning">
+          <AlertHeader className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4" />
+            <span>One update style per rewrite callback</span>
+          </AlertHeader>
+          <AlertBody>
+            Inside <Code variant="help">rewrite()</Code> or a{" "}
+            <Code variant="help">draftKit()</Code> callback, either mutate{" "}
+            <Code variant="secondary">draft</Code> in place OR return a new
+            value — doing both throws an error so updates are never silently lost.
+          </AlertBody>
         </Alert>
       </section>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <section className="space-y-4">
-        <div className="flex items-center gap-2">
+        <Heading as="h2" className="flex items-center gap-2 text-2xl font-semibold">
           <Box className="h-5 w-5" />
-          <h2 className="text-2xl font-semibold tracking-tight">
-            SSR &amp; Scoped Subtree Boundaries
-          </h2>
-        </div>
-        <p className="text-sm text-muted-foreground leading-relaxed">
+          SSR &amp; Scoped Subtree Boundaries
+        </Heading>
+        <Paragraph className="opacity-80">
           Need independent hub instances for SSR requests, repeatable UI cards,
-          or isolated tests?{" "}
-          <code className="font-mono text-foreground">buildScopedHub()</code>{" "}
-          returns <code className="font-mono text-foreground">Boundary</code>,{" "}
-          <code className="font-mono text-foreground">useHub</code>, and{" "}
-          <code className="font-mono text-foreground">useCore</code>.
-        </p>
+          or isolated tests? <Code variant="warning">buildScopedHub()</Code>{" "}
+          returns <Code variant="primary">Boundary</Code>,{" "}
+          <Code variant="info">useHub</Code>, and{" "}
+          <Code variant="secondary">useCore</Code>.
+        </Paragraph>
         <CodeBlock title="PanelHub.tsx" language="tsx" code={scopedSnippet} />
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-muted/40 p-4">
-        <span className="text-sm">
-          See complete patterns for auth sessions, carts, and forms next.
-        </span>
-        <Button asChild size="sm" className="gap-1.5">
-          <Link to="/use-cases">
-            Real-World Use Cases
+      <Card className="accent-card-blue">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-sm">
+            See complete patterns for auth sessions, carts, WebSockets, and forms next.
+          </span>
+          <Link
+            to="/use-cases"
+            className={buttonVariants({ variant: "primary", size: "sm", rounded: true })}
+          >
+            <span>Real-World Use Cases</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </Button>
-      </div>
+        </CardHeader>
+      </Card>
     </div>
   );
 }

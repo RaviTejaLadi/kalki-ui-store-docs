@@ -1,9 +1,10 @@
 import { Play } from "lucide-react";
 import { ExampleShowcase } from "@/components/ExampleShowcase";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge, BadgeIcon } from "kalki-ui/badge";
+import { buttonVariants } from "kalki-ui/button";
+import { Heading } from "kalki-ui/heading";
+import { Paragraph } from "kalki-ui/paragraph";
+import { Tab, Tabs } from "kalki-ui/tabs";
 import { exampleCodeSnippets } from "@/examples/codeSnippets";
 import Counter from "@/examples/Counter";
 import TodoList from "@/examples/TodoList";
@@ -170,7 +171,7 @@ const examples = [
     id: "controlled-tabs",
     title: "Controlled Tabs",
     description:
-      "Drive shadcn/ui Tabs externally from a draftKit()-powered hub.",
+      "Drive kalki-ui Tabs externally from a draftKit()-powered hub.",
     category: "Plugin Kits" as const,
     apiBadges: ["draftKit()"],
     fileName: "ControlledTabs.tsx",
@@ -203,16 +204,24 @@ const examples = [
 
 function renderList(items: typeof examples) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pt-2">
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
-          <Button key={item.id} variant="outline" size="sm" asChild>
-            <a href={`#${item.id}`}>{item.title}</a>
-          </Button>
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            className={buttonVariants({
+              variant: item.category === "Core & Hooks" ? "info" : "help",
+              size: "xs",
+              rounded: true,
+            })}
+          >
+            {item.title}
+          </a>
         ))}
       </div>
 
-      <Separator />
+      <hr className="k-divider" />
 
       <div className="space-y-8">
         {items.map((item) => (
@@ -241,34 +250,35 @@ function Examples() {
   return (
     <div className="max-w-6xl space-y-8">
       <div className="space-y-3">
-        <Badge variant="secondary" className="gap-1">
-          <Play className="h-3.5 w-3.5" />
+        <Badge variant="success" pill>
+          <BadgeIcon aria-hidden="true">
+            <Play className="h-3.5 w-3.5" />
+          </BadgeIcon>
           Interactive Playground
         </Badge>
-        <h1 className="text-4xl font-bold tracking-tight">
-          Live Examples ({examples.length})
-        </h1>
-        <p className="max-w-3xl text-lg text-muted-foreground">
-          Sixteen interactive widgets — from counters and debounced search to
-          multi-step checkout, undo/redo, memoized tables, and isolated SSR
-          boundaries — each paired with standalone copy-pasteable usage code.
-        </p>
+        <Heading as="h1" className="text-4xl font-bold tracking-tight">
+          <span className="brand-gradient-text">
+            Live Examples ({examples.length})
+          </span>
+        </Heading>
+        <Paragraph size="lg" className="max-w-3xl opacity-80">
+          Sixteen colorful, interactive kalki-ui widgets — each paired with
+          standalone copy-pasteable usage code. Switch any card between{" "}
+          <strong>Split</strong>, <strong>Preview</strong>, and{" "}
+          <strong>Code</strong>.
+        </Paragraph>
       </div>
 
-      <Tabs defaultValue="all" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="all">All ({examples.length})</TabsTrigger>
-          <TabsTrigger value="core">
-            Core &amp; Hooks ({coreExamples.length})
-          </TabsTrigger>
-          <TabsTrigger value="kits">
-            Plugin Kits ({kitExamples.length})
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="all">{renderList(examples)}</TabsContent>
-        <TabsContent value="core">{renderList(coreExamples)}</TabsContent>
-        <TabsContent value="kits">{renderList(kitExamples)}</TabsContent>
+      <Tabs size="md" aria-label="Filter examples">
+        <Tab label={`All (${examples.length})`} value="all">
+          {renderList(examples)}
+        </Tab>
+        <Tab label={`Core & Hooks (${coreExamples.length})`} value="core">
+          {renderList(coreExamples)}
+        </Tab>
+        <Tab label={`Plugin Kits (${kitExamples.length})`} value="kits">
+          {renderList(kitExamples)}
+        </Tab>
       </Tabs>
     </div>
   );
